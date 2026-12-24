@@ -77,7 +77,8 @@ struct BurnEngine {
     var payoff: String {
         if daily == 0 { return "今日零预算" }
         guard let target else { return workingDay ? "今天工资不够回本" : "休息日 · 今天不计薪" }
-        let clock = target.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        let calendar = Calendar.current
+        let clock = String(format: "%02d:%02d", calendar.component(.hour, from: target), calendar.component(.minute, from: target))
         return date >= target ? "已于 \(clock) 回本" : "\(clock) 回本"
     }
     var detail: String {
