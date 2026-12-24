@@ -1,0 +1,568 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		122D1D1AC760A486D18690C8 /* Visuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */; };
+		1B1ED2786274DB526775E90F /* BurnWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1DB7C7A354606B77218819C6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B05874C8F459608FC013CC9 /* Assets.xcassets */; };
+		37AECA097386CDD97030C1F0 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787B4B1AC5A6514381A048A3 /* App.swift */; };
+		416AEF5F73F9B9F9A8F884C2 /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
+		48C4238EE4AA0E08CD137581 /* Capsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */; };
+		59ABD7F07A4320FFF6CE8227 /* Share.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5216C891C014640C0EC0E6DB /* Share.swift */; };
+		5F813BBFFC211484CF2DA9A6 /* BurnWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1888CA709552E68F48A896CA /* BurnWidget.swift */; };
+		7430197B2EC271892198993D /* Visuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */; };
+		79E254296070D70AE497BBF5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7DBB5840F09F8D018F7314EF /* Assets.xcassets */; };
+		7C000ED47C4C7247E6079E46 /* Share.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5216C891C014640C0EC0E6DB /* Share.swift */; };
+		81B282F83DAE00412EA88206 /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
+		90608D967911F4C0DA668DBD /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BAE316A0DFB908C123FDA0 /* App.swift */; };
+		9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
+		AF6FD1B95DF4FDCFD478F931 /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
+		C43BE468368564677B3D6DD5 /* Visuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */; };
+		E29A552265FE3F33A9041F0F /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0603699EF35EE4B2D08A5A0B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 521F14A0E68B40EE113A7922 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A9FD33D9699CC7547A06490;
+			remoteInfo = BurnWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		14F256684F3EF58620814626 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1B1ED2786274DB526775E90F /* BurnWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		173861891467CFD403CAB61F /* Youbaigan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Youbaigan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		17544B8085EF5C0C71FA4948 /* Setup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setup.swift; sourceTree = "<group>"; };
+		1888CA709552E68F48A896CA /* BurnWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnWidget.swift; sourceTree = "<group>"; };
+		3124E90863FDB960F7FD3752 /* YoubaiganMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YoubaiganMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capsule.swift; sourceTree = "<group>"; };
+		3B05874C8F459608FC013CC9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5216C891C014640C0EC0E6DB /* Share.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Share.swift; sourceTree = "<group>"; };
+		64BAE316A0DFB908C123FDA0 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		787B4B1AC5A6514381A048A3 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		7DBB5840F09F8D018F7314EF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		880E47B438204A2D22C8FB55 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnEngine.swift; sourceTree = "<group>"; };
+		B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Visuals.swift; sourceTree = "<group>"; };
+		E533E50EC5FAAB5824EC6AAE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BurnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F6D3F46ACABCE99947AA1D8D /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		29CA4C257D019FAE532E95EF /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				64BAE316A0DFB908C123FDA0 /* App.swift */,
+				3B05874C8F459608FC013CC9 /* Assets.xcassets */,
+				31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		4FAF7FCD786FB52379A22A02 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				880E47B438204A2D22C8FB55 /* App.entitlements */,
+				787B4B1AC5A6514381A048A3 /* App.swift */,
+				7DBB5840F09F8D018F7314EF /* Assets.xcassets */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		ACB1786DCD6701355DC843B5 = {
+			isa = PBXGroup;
+			children = (
+				4FAF7FCD786FB52379A22A02 /* iOS */,
+				29CA4C257D019FAE532E95EF /* Mac */,
+				BEC544037CFCA323DB8E0367 /* Shared */,
+				E06798C8E0A13559BB1B53D2 /* Widget */,
+				B1240593A04D2616F4DA12F5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B1240593A04D2616F4DA12F5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */,
+				173861891467CFD403CAB61F /* Youbaigan.app */,
+				3124E90863FDB960F7FD3752 /* YoubaiganMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BEC544037CFCA323DB8E0367 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */,
+				17544B8085EF5C0C71FA4948 /* Setup.swift */,
+				5216C891C014640C0EC0E6DB /* Share.swift */,
+				B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		E06798C8E0A13559BB1B53D2 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				1888CA709552E68F48A896CA /* BurnWidget.swift */,
+				E533E50EC5FAAB5824EC6AAE /* Info.plist */,
+				F6D3F46ACABCE99947AA1D8D /* Widget.entitlements */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7A9FD33D9699CC7547A06490 /* BurnWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 62A77816447AAF0459A8281B /* Build configuration list for PBXNativeTarget "BurnWidget" */;
+			buildPhases = (
+				BEFAE6A133C98A39070A1EA9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BurnWidget;
+			packageProductDependencies = (
+			);
+			productName = BurnWidget;
+			productReference = EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		982F27D15C746F738E206E74 /* YoubaiganMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 673842141CECEA85E8DE8EFF /* Build configuration list for PBXNativeTarget "YoubaiganMac" */;
+			buildPhases = (
+				A6DFF9D3E2B887138B912DA5 /* Sources */,
+				DB050F5F24C2C85DC8F75A5F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = YoubaiganMac;
+			packageProductDependencies = (
+			);
+			productName = YoubaiganMac;
+			productReference = 3124E90863FDB960F7FD3752 /* YoubaiganMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C90EFD94203403098CE0216B /* Youbaigan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C7E8B706A265149B030CC29 /* Build configuration list for PBXNativeTarget "Youbaigan" */;
+			buildPhases = (
+				A093AB7B6BE5707CED381CA0 /* Sources */,
+				B33014E24EB64638B27906EA /* Resources */,
+				14F256684F3EF58620814626 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEDABCA155722DDA095F3985 /* PBXTargetDependency */,
+			);
+			name = Youbaigan;
+			packageProductDependencies = (
+			);
+			productName = Youbaigan;
+			productReference = 173861891467CFD403CAB61F /* Youbaigan.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		521F14A0E68B40EE113A7922 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 852842BE37BB9CBA70CD566D /* Build configuration list for PBXProject "Youbaigan" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = ACB1786DCD6701355DC843B5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B1240593A04D2616F4DA12F5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7A9FD33D9699CC7547A06490 /* BurnWidget */,
+				C90EFD94203403098CE0216B /* Youbaigan */,
+				982F27D15C746F738E206E74 /* YoubaiganMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B33014E24EB64638B27906EA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79E254296070D70AE497BBF5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB050F5F24C2C85DC8F75A5F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1DB7C7A354606B77218819C6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A093AB7B6BE5707CED381CA0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				37AECA097386CDD97030C1F0 /* App.swift in Sources */,
+				9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */,
+				AF6FD1B95DF4FDCFD478F931 /* Setup.swift in Sources */,
+				7C000ED47C4C7247E6079E46 /* Share.swift in Sources */,
+				122D1D1AC760A486D18690C8 /* Visuals.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6DFF9D3E2B887138B912DA5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				90608D967911F4C0DA668DBD /* App.swift in Sources */,
+				416AEF5F73F9B9F9A8F884C2 /* BurnEngine.swift in Sources */,
+				48C4238EE4AA0E08CD137581 /* Capsule.swift in Sources */,
+				E29A552265FE3F33A9041F0F /* Setup.swift in Sources */,
+				59ABD7F07A4320FFF6CE8227 /* Share.swift in Sources */,
+				C43BE468368564677B3D6DD5 /* Visuals.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEFAE6A133C98A39070A1EA9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				81B282F83DAE00412EA88206 /* BurnEngine.swift in Sources */,
+				5F813BBFFC211484CF2DA9A6 /* BurnWidget.swift in Sources */,
+				7430197B2EC271892198993D /* Visuals.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EEDABCA155722DDA095F3985 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A9FD33D9699CC7547A06490 /* BurnWidget */;
+			targetProxy = 0603699EF35EE4B2D08A5A0B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0800FD41052A8D54D7E88C44 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.hookedstudio.youbaigan.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		1B3EFB89A929A291BE71609E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		3C0F3155331A1EB5CFB9565B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.hookedstudio.youbaigan.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		65F61D218C4FBF6BE2D7C95A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		6E382232CD337F41E6F8A8E5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "又白干嘞";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.hookedstudio.youbaigan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		99896A2C74179E8F8A91DD01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B9939188C17741429A293D23 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iOS/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		EDF4F536C83347E9B8FD5802 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "又白干嘞";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.hookedstudio.youbaigan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1C7E8B706A265149B030CC29 /* Build configuration list for PBXNativeTarget "Youbaigan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				99896A2C74179E8F8A91DD01 /* Debug */,
+				B9939188C17741429A293D23 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		62A77816447AAF0459A8281B /* Build configuration list for PBXNativeTarget "BurnWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3C0F3155331A1EB5CFB9565B /* Debug */,
+				0800FD41052A8D54D7E88C44 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		673842141CECEA85E8DE8EFF /* Build configuration list for PBXNativeTarget "YoubaiganMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B3EFB89A929A291BE71609E /* Debug */,
+				65F61D218C4FBF6BE2D7C95A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		852842BE37BB9CBA70CD566D /* Build configuration list for PBXProject "Youbaigan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E382232CD337F41E6F8A8E5 /* Debug */,
+				EDF4F536C83347E9B8FD5802 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 521F14A0E68B40EE113A7922 /* Project object */;
+}

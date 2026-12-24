@@ -1,0 +1,92 @@
+import SwiftUI
+
+struct Glass: NSViewRepresentable {
+    func makeNSView(context:Context) -> NSVisualEffectView {
+        let v = NSVisualEffectView()
+        v.material = .hudWindow
+        v.blendingMode = .behindWindow
+        v.state = .active
+        return v
+    }
+    func updateNSView(_ view:NSVisualEffectView,context:Context) {}
+}
+struct Handle: NSViewRepresentable {
+    var controller: Desktop
+    class DragView: NSView {
+        weak var controller: Desktop?
+        var start = NSPoint.zero
+        var origin = NSPoint.zero
+        var dragged = false
+        override func acceptsFirstMouse(for event:NSEvent?) -> Bool { true }
+        override func mouseDown(with event:NSEvent) {
+            start = NSEvent.mouseLocation
+            origin = window?.frame.origin ?? .zero
+            dragged = false
+        }
+        override func mouseDragged(with event:NSEvent) {
+            let p = NSEvent.mouseLocation
+            if hypot(p.x-start.x,p.y-start.y) > 3 { dragged = true }
+            if dragged { window?.setFrameOrigin(NSPoint(x:origin.x+p.x-start.x,y:origin.y+p.y-start.y)) }
+        }
+        override func mouseUp(with event:NSEvent) {
+            if dragged { controller?.clamp() } else { controller?.toggle() }
+        }
+        override func rightMouseDown(with event:NSEvent) { controller?.privacy() }
+    }
+    func makeNSView(context:Context) -> DragView {
+        let v = DragView()
+        v.controller = controller
+        return v
+    }
+    func updateNSView(_ v:DragView,context:Context) {}
+}
+struct CapsuleView: View {
+    @ObservedObject var controller: Desktop
+    @ObservedObject var store: Store
+    @Environment(\.accessibilityReduceMotion) var reduce
+    @LocalState private var loss = false
+    var body: some View {
+        let c = store.budget
+        let e = BurnEngine(c,at:controller.now)
+        VStack(spacing:0) {
+            VStack(spacing:4) {
+                HStack(spacing:7) {
+                    Flame(rate:e.rate,live:controller.running,loss:loss).frame(width:17,height:21)
+                    Text(speed(e.rate,c.hidden)).font(.system(size:14,weight:.semibold))
+                    Spacer(minLength:3)
+                    Text(c.hidden ? "回本 " + e.percent : money(e.net,false,signed:true))
+                        .font(.system(size:16,weight:.bold,design:.rounded))
+                        .foregroundStyle(loss ? ember : jade)
+                        .contentTransition(.numericText())
+                        .animation(reduce ? nil : .easeOut(duration:0.22),value:e.net)
+                }.lineLimit(1).minimumScaleFactor(0.55)
+                Race(e:e,thickness:2)
+            }.frame(height:48).overlay(Handle(controller:controller).help("点击展开 · 拖动定位 · 右键遮蔽金额"))
+            if controller.expanded {
+                VStack(alignment:.leading,spacing:11) {
+                    HStack {
+                        Text(e.payoff).bold().foregroundStyle(gold)
+                        Spacer()
+                        Text(e.detail).foregroundStyle(.secondary)
+                    }.font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                    Score(e:e)
+                    ScrollView { Costs(e:e).padding(.vertical,3) }
+                    Text(e.line).font(.callout.bold()).lineLimit(1).minimumScaleFactor(0.72)
+                    HStack(spacing:16) {
+                        Button("生成分享图") { controller.share() }.buttonStyle(.borderedProminent).tint(ember)
+                        Text("预算估算").font(.caption2).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(action:controller.privacy) { Image(systemName:c.hidden ? "eye.slash" : "eye") }.help("隐私模式")
+                        Button(action:controller.setup) { Image(systemName:"gearshape") }.help("设置")
+                    }.buttonStyle(.plain)
+                }.padding(.bottom,16).frame(height:256).transition(.opacity)
+            }
+        }.padding(.horizontal,20).frame(width:300)
+        .background(ink.opacity(0.82)).background(Glass())
+        .clipShape(RoundedRectangle(cornerRadius:24))
+        .overlay(RoundedRectangle(cornerRadius:24).stroke(loss ? ember.opacity(0.42) : .white.opacity(0.12),lineWidth:1))
+        .animation(reduce ? nil : .easeInOut(duration:0.45),value:loss)
+        .preferredColorScheme(.dark).monospacedDigit()
+        .onChange(of:e.net,initial:true) { _,_ in loss = e.loss(after:loss) }
+    }
+}
