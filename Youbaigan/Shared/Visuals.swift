@@ -7,6 +7,25 @@ let heat = LinearGradient(colors: [ember, gold], startPoint: .leading, endPoint:
 let ink = Color(red: 11/255, green: 12/255, blue: 14/255)
 let notice = "按预算估算 · 本工具数据基于你自行填写的月预算与固定支出按时间均匀折算，仅作娱乐与消费感知参考，不构成实际账单或财务建议。"
 
+extension BurnEngine {
+    var netColor: Color {
+        switch balance {
+        case .negative: return ember
+        case .zero: return .secondary
+        case .positive: return jade
+        }
+    }
+    var netText: String { money(net, false, signed: balance != .zero) }
+    var summary: String { config.hidden ? coverage : netText }
+    var netLabel: String {
+        switch balance {
+        case .negative: return "当前净亏"
+        case .zero: return "当前持平"
+        case .positive: return "当前净赚"
+        }
+    }
+}
+
 func money(_ value: Double, _ hidden: Bool, signed: Bool = false) -> String {
     if hidden { return "¥•••.••" }
     return (value < 0 ? "−" : signed ? "+" : "") + String(format: "¥%.2f", abs(value))

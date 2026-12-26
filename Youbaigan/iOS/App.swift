@@ -38,17 +38,17 @@ struct Today: View {
                             Flame(rate:e.rate,live:phase == .active,loss:loss).frame(width:29,height:36)
                             Text(speed(e.rate,c.hidden)).foregroundStyle(gold).bold()
                             Spacer()
-                            Text("今日战况").foregroundStyle(.secondary)
+                            Text(e.stage.rawValue).foregroundStyle(.secondary)
                         }
-                        Text(c.hidden ? "回本 " + e.percent : money(e.net,false,signed:true))
+                        Text(e.summary)
                             .font(.system(size:52,weight:.heavy,design:.rounded)).lineLimit(1).minimumScaleFactor(0.4)
-                            .foregroundStyle(loss ? ember : jade)
+                            .foregroundStyle(e.netColor)
                         Score(e:e)
                         Race(e:e,thickness:6)
                         Divider()
                         Text(e.payoff).font(.title2.bold())
                         Text(e.detail).foregroundStyle(.secondary)
-                        Bar(fraction:e.progress,green:true).frame(height:3)
+                        if e.daily > 0 { Bar(fraction:e.progress,green:true).frame(height:3) }
                     }.padding(22).background(.ultraThinMaterial,in:RoundedRectangle(cornerRadius:28))
                     Text(e.line).font(.headline).foregroundStyle(gold)
                     Text("今日已烧  /  按预算估算").bold()
@@ -58,7 +58,7 @@ struct Today: View {
                     }.buttonStyle(.borderedProminent).controlSize(.large).tint(ember)
                     Text(notice).font(.caption2).foregroundStyle(.secondary)
                 }.monospacedDigit().padding(22).frame(maxWidth:600)
-            }.onChange(of:e.net,initial:true) { _,_ in loss = e.loss(after:loss) }
+            }.onChange(of:e.net,initial:true) { _,_ in loss = e.flameLoss(after:loss) }
         }
         .background(RadialGradient(colors:[ember.opacity(0.19),.clear],center:.topLeading,startRadius:0,endRadius:450).background(ink).ignoresSafeArea())
         .sheet(isPresented:$editing) { Setup(store:store) { editing = false } }

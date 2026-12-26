@@ -47,16 +47,16 @@ struct CapsuleView: View {
     @LocalState private var loss = false
     var body: some View {
         let c = store.budget
-        let e = BurnEngine(c,at:controller.now)
+        let e = controller.engine
         VStack(spacing:0) {
             VStack(spacing:4) {
                 HStack(spacing:7) {
                     Flame(rate:e.rate,live:controller.running,loss:loss).frame(width:17,height:21)
                     Text(speed(e.rate,c.hidden)).font(.system(size:14,weight:.semibold))
                     Spacer(minLength:3)
-                    Text(c.hidden ? "回本 " + e.percent : money(e.net,false,signed:true))
+                    Text(e.summary)
                         .font(.system(size:16,weight:.bold,design:.rounded))
-                        .foregroundStyle(loss ? ember : jade)
+                        .foregroundStyle(e.netColor)
                         .contentTransition(.numericText())
                         .animation(reduce ? nil : .easeOut(duration:0.22),value:e.net)
                 }.lineLimit(1).minimumScaleFactor(0.55)
@@ -73,8 +73,8 @@ struct CapsuleView: View {
                     ScrollView { Costs(e:e).padding(.vertical,3) }
                     Text(e.line).font(.callout.bold()).lineLimit(1).minimumScaleFactor(0.72)
                     HStack(spacing:16) {
-                        Button("生成分享图") { controller.share() }.buttonStyle(.borderedProminent).tint(ember)
-                        Text("预算估算").font(.caption2).foregroundStyle(.secondary)
+                        Button("生成分享图") { controller.share(e) }.buttonStyle(.borderedProminent).tint(ember)
+                        Text(e.stage.rawValue).font(.caption2).foregroundStyle(.secondary)
                         Spacer()
                         Button(action:controller.privacy) { Image(systemName:c.hidden ? "eye.slash" : "eye") }.help("隐私模式")
                         Button(action:controller.setup) { Image(systemName:"gearshape") }.help("设置")
@@ -87,6 +87,6 @@ struct CapsuleView: View {
         .overlay(RoundedRectangle(cornerRadius:24).stroke(loss ? ember.opacity(0.42) : .white.opacity(0.12),lineWidth:1))
         .animation(reduce ? nil : .easeInOut(duration:0.45),value:loss)
         .preferredColorScheme(.dark).monospacedDigit()
-        .onChange(of:e.net,initial:true) { _,_ in loss = e.loss(after:loss) }
+        .onChange(of:e.net,initial:true) { _,_ in loss = e.flameLoss(after:loss) }
     }
 }

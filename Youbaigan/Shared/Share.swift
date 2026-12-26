@@ -13,9 +13,9 @@ struct ShareCard: View {
             }
             HStack {
                 VStack(alignment:.leading,spacing: 6) {
-                    Text(show ? money(e.net,false,signed:true) : (e.net < 0 ? "今日净亏" : "今日净赚"))
-                        .font(.system(size: 36,weight:.heavy,design:.rounded)).foregroundStyle(e.net < 0 ? ember : jade)
-                    Text(e.payoff + "   ·   " + e.percent).font(.subheadline.bold())
+                    Text(show ? e.netText : e.netLabel)
+                        .font(.system(size: 36,weight:.heavy,design:.rounded)).foregroundStyle(e.netColor)
+                    Text(e.daily == 0 ? e.payoff : e.payoff + "   ·   " + e.coverage).font(.subheadline.bold())
                 }
                 Spacer()
                 Flame(rate:e.rate).frame(width:45,height:58)

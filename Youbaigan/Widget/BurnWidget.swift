@@ -29,11 +29,11 @@ struct Tile: View {
                     Text(e.config.hidden ? "隐私模式" : speed(e.rate,false)).font(.caption.bold())
                 }
                 if e.config.ready {
-                    Text(e.config.hidden ? "回本 " + e.percent : money(e.net,false,signed:true))
-                        .font(.title2.bold()).foregroundStyle(e.net < 0 ? ember : jade).privacySensitive()
+                    Text(e.summary)
+                        .font(.title2.bold()).foregroundStyle(e.netColor).privacySensitive()
                     Text(e.payoff).font(.caption)
                     Race(e: e, thickness: 2)
-                    Text("回本 " + e.percent + " · 预算估算").font(.caption2).foregroundStyle(.secondary)
+                    Text(e.coverage + " · 预算估算").font(.caption2).foregroundStyle(.secondary)
                 } else { Text("又白干嘞").bold(); Text("打开 App 设置预算").font(.caption) }
             }.frame(maxWidth:.infinity,alignment:.leading)
             if family == .systemMedium && e.config.ready {

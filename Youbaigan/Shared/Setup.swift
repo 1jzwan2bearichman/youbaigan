@@ -72,8 +72,20 @@ struct Setup: View {
                         HStack { Text("每月计薪天数"); AmountField(label:"天数",value:$c.days) }
                         DatePicker("上班",selection:clock($c.start),displayedComponents:.hourAndMinute)
                         DatePicker("下班",selection:clock($c.end),displayedComponents:.hourAndMinute)
+                        Toggle("扣除午休", isOn: $c.lunchEnabled)
+                        if c.lunchEnabled {
+                            DatePicker("午休开始", selection: clock($c.lunchStart), displayedComponents: .hourAndMinute)
+                            DatePicker("午休结束", selection: clock($c.lunchEnd), displayedComponents: .hourAndMinute)
+                        }
+                        Toggle("今天休息", isOn: Binding(
+                            get: { e.stage == .rest },
+                            set: { c.restDay = $0 ? Date() : nil }
+                        ))
                         Toggle("周六、周日不计薪",isOn:$c.weekdaysOnly)
-                        Text("计薪天数 1–31 天。按当天连续工作时段计算，下班须晚于上班。").font(.caption).foregroundStyle(.secondary)
+                        Text("计薪天数 1–31 天。下班须晚于上班。午休只扣除与班次重叠的时间。").font(.caption).foregroundStyle(.secondary)
+                        if !c.validSchedule {
+                            Text("请检查起止时间，扣除午休后须有有效工时。").font(.caption).foregroundStyle(ember)
+                        }
                     } else if step == 1 {
                         ForEach($c.items) { $item in
                             HStack {

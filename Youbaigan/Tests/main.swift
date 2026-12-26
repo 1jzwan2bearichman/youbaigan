@@ -1,7 +1,7 @@
 import Foundation
 var cal = Calendar(identifier:.gregorian)
 cal.timeZone = TimeZone(secondsFromGMT:0)!
-var c = BudgetConfig(salary:17400,days:21.75,start:540,end:1020)
+var c = BudgetConfig(salary:17400,days:21.75,start:540,end:1080)
 c.items = [Expense(name:"房租",amount:2325),Expense(name:"吃饭",amount:775)]
 func time(_ day:Int,_ hour:Int,_ minute:Int = 0,_ month:Int = 12,_ year:Int = 2026) -> Date {
     cal.date(from:DateComponents(year:year,month:month,day:day,hour:hour,minute:minute))!
@@ -23,19 +23,96 @@ check(at(time(24,23)).earned,800)
 check(at(time(25,0)).net,0)
 check(at(time(26,13)).earned,0)
 precondition(at(time(26,13)).target == nil)
-precondition(at(time(24,8)).loss(after:false))
-precondition(!noon.loss(after:true))
-precondition(at(time(24,0,1)).loss(after:true))
-precondition(!at(time(24,0,1)).loss(after:false))
+precondition(at(time(24,8)).flameLoss(after:false))
+precondition(!noon.flameLoss(after:true))
+precondition(at(time(24,0,1)).flameLoss(after:true))
+precondition(!at(time(24,0,1)).flameLoss(after:false))
 check(at(time(12,12,0,2,2024)).daily,3100/29)
 check(at(time(1,0,0,2,2026)).daily,3100/28)
 c.weekdaysOnly = false
-check(at(time(26,13)).earned,400)
+check(at(time(26,13)).earned,300)
 c.items = []
-check(at(time(24,0)).progress,1)
+check(at(time(24,0)).progress,0)
 c.items = [Expense(name:"超支",amount:31000)]
 precondition(at(time(24,12)).target == nil)
 c.end = c.start
 precondition(!c.valid)
 check(at(time(24,12)).wage,0)
+
+c = BudgetConfig(salary:17400)
+c.items = [Expense(name:"生活费", amount:12400)]
+for (hour, minute, amount, stage) in [
+    (8,59,0.0,BurnEngine.Stage.before), (9,0,0,.working), (10,0,100,.working),
+    (12,0,300,.lunch), (12,30,300,.lunch), (13,0,300,.working),
+    (14,0,400,.working), (15,0,500,.working), (17,0,700,.lastHour),
+    (18,0,800,.after), (23,59,800,.after)
+] {
+    let e = at(time(24,hour,minute))
+    check(e.workSeconds,28800)
+    check(e.wage,100/3600)
+    check(e.earned,amount)
+    check(e.workProgress,amount/800)
+    precondition(e.stage == stage && e.target == time(24,14))
+    print(hour, minute, stage.rawValue, e.earned, e.payoff)
+}
+let lunch = at(time(24,12,30))
+check(lunch.burned,400*12.5/24)
+check(lunch.remaining,100)
+check(lunch.progress,0.75)
+precondition(lunch.net > 0 && lunch.detail.contains("75%") && lunch.detail.contains("100.00"))
+precondition(at(time(24,14)).payoff == "已于 14:00 回本")
+precondition(at(time(24,19)).burned > at(time(24,18)).burned)
+precondition(at(time(26,10)).stage == .weekend)
+c.restDay = time(24,10)
+precondition(at(time(24,15)).stage == .rest && at(time(24,15)).target == nil)
+check(at(time(24,15)).earned,0)
+check(at(time(25,15)).earned,500)
+c.hidden = true
+precondition(!at(time(25,12)).detail.contains("¥"))
+c.hidden = false
+c.restDay = nil
+let midnight = time(24,0)
+precondition(at(midnight).balance == .zero)
+let tinyLoss = at(midnight.addingTimeInterval(1))
+precondition(tinyLoss.net > -1 && tinyLoss.balance == .negative)
+let tinyProfit = at(time(24,10,48).addingTimeInterval(1))
+precondition(tinyProfit.net < 1 && tinyProfit.balance == .positive)
+c.items[0].amount = 9300
+precondition(at(time(24,10)).target == time(24,12))
+c.items[0].amount = 24800
+precondition(at(time(24,10)).target == time(24,18))
+c.items[0].amount = 0
+let zero = at(time(24,15))
+precondition(zero.target == nil && zero.percent != "100%" && zero.progress == 0 && zero.payoff == "今日零预算")
+c.items[0].amount = 12400
+c.lunchEnabled = false
+check(at(time(24,12)).workSeconds,32400)
+precondition(at(time(24,10)).target == time(24,13,30))
+c.lunchEnabled = true
+c.lunchStart = 510
+c.lunchEnd = 600
+check(at(time(24,9,30)).earned,0)
+precondition(at(time(24,9)).target == time(24,14))
+c.lunchStart = 1020
+c.lunchEnd = 1140
+check(at(time(24,17,30)).earned,800)
+c.lunchStart = 450
+c.lunchEnd = 510
+check(at(time(24,12)).workSeconds,32400)
+c.lunchEnd = 1140
+precondition(!c.valid)
+c.lunchEnd = 430
+precondition(!c.valid)
+
+let old = #"{"salary":17400,"days":20,"start":540,"end":1080,"weekdaysOnly":false,"items":[{"id":"DBDC2718-D50E-4AAE-A303-3D1F2A246131","name":"房租","amount":3100}],"hidden":true,"ready":true}"#
+c = try JSONDecoder().decode(BudgetConfig.self,from:Data(old.utf8))
+precondition(c.valid && c.ready && c.hidden && !c.weekdaysOnly && c.lunchEnabled && c.lunchMinutes == 60)
+precondition(c.items.first?.name == "房租" && c.cost == 3100)
+check(at(time(26,18)).earned,870)
+c.lunchEnabled = false
+c.restDay = time(24,9)
+let restored = try JSONDecoder().decode(BudgetConfig.self,from:JSONEncoder().encode(c))
+precondition(!restored.lunchEnabled && restored.restDay == c.restDay && restored.items[0].id == c.items[0].id)
+let short = try JSONDecoder().decode(BudgetConfig.self,from:Data(#"{"salary":5000,"start":720,"end":750}"#.utf8))
+precondition(short.valid && !short.lunchEnabled)
 print("BurnEngine tests passed")

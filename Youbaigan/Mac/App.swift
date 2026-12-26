@@ -5,6 +5,7 @@ import Carbon.HIToolbox
     @NSApplicationDelegateAdaptor(Desktop.self) var desktop
     var body: some Scene {
         MenuBarExtra("又白干嘞",systemImage:"flame.fill") {
+            MenuStatus(store: desktop.store, desktop: desktop)
             Button("显示胶囊") { desktop.show() }
             Button("切换隐私模式  ⌃⌥⌘P") { desktop.privacy() }
             Button("预算设置") { desktop.setup() }
@@ -13,6 +14,20 @@ import Carbon.HIToolbox
         }
     }
 }
+private struct MenuStatus: View {
+    @ObservedObject var store: Store
+    @ObservedObject var desktop: Desktop
+    var body: some View {
+        if store.budget.ready {
+            // The capsule timer stops while occluded. Keep the open menu current.
+            TimelineView(.periodic(from: .now, by: 1)) { tick in
+                let e = desktop.running ? desktop.engine : BurnEngine(store.budget, at: tick.date)
+                Text(e.stage.rawValue + " · " + e.payoff)
+            }
+        }
+    }
+}
+
 final class FloatingPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
@@ -20,6 +35,7 @@ final class FloatingPanel: NSPanel {
 @MainActor final class Desktop: NSObject, NSApplicationDelegate, ObservableObject {
     let store = Store()
     @Published var now = Date()
+    var engine: BurnEngine { BurnEngine(store.budget, at: now) }
     @Published var expanded = false
     @Published var running = false
     private var panel: FloatingPanel!
@@ -138,7 +154,7 @@ final class FloatingPanel: NSPanel {
     func setup() {
         present(Setup(store:store) { [weak self] in self?.dialog?.close(); self?.show() },size:NSSize(width:430,height:540))
     }
-    func share() {
-        present(ShareView(onClose:{ [weak self] in self?.dialog?.close() },e:BurnEngine(store.budget,at:Date())),size:NSSize(width:390,height:590))
+    func share(_ e: BurnEngine) {
+        present(ShareView(onClose:{ [weak self] in self?.dialog?.close() },e:e),size:NSSize(width:390,height:590))
     }
 }
