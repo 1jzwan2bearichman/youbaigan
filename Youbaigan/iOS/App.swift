@@ -52,16 +52,20 @@ struct Today: View {
                         Text(e.detail).foregroundStyle(.secondary)
                         if e.daily > 0 { Bar(fraction:e.progress,green:true).frame(height:3) }
                     }.padding(22).background(.ultraThinMaterial,in:RoundedRectangle(cornerRadius:28))
+                    Button { recording = true } label: {
+                        Label("记一笔", systemImage: "plus")
+                            .font(.headline.bold())
+                            .foregroundStyle(ink)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(ember, in: Capsule())
+                            .contentShape(Rectangle())
+                    }.buttonStyle(.plain)
                     Text(e.line).font(.headline).foregroundStyle(gold)
-                    HStack {
-                        Text("今日已烧").bold()
-                        Spacer()
-                        Button("＋记一笔") { recording = true }.buttonStyle(.borderedProminent)
-                    }
+                    Text("今日已烧").bold()
                     Costs(e:e)
                     Button { snapshot = tick.date; sharing = true } label: {
                         Label("生成分享图",systemImage:"square.and.arrow.up").bold().frame(maxWidth:.infinity)
-                    }.buttonStyle(.borderedProminent).controlSize(.large).tint(ember)
+                    }.buttonStyle(.bordered).controlSize(.large).tint(.white)
                     Text(notice).font(.caption2).foregroundStyle(.secondary)
                 }.monospacedDigit().padding(22).frame(maxWidth:600)
             }.onChange(of:e.net,initial:true) { _,_ in loss = e.flameLoss(after:loss) }

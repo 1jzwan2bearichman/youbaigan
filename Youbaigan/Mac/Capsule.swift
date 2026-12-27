@@ -70,6 +70,20 @@ struct CapsuleView: View {
                         Text(e.detail).foregroundStyle(.secondary)
                     }.font(.caption).lineLimit(1).minimumScaleFactor(0.7)
                     Score(e:e)
+                    HStack(spacing: 12) {
+                        Button(action: controller.record) {
+                            Label("记一笔", systemImage: "plus")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(ink)
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .background(ember, in: Capsule())
+                                .contentShape(Rectangle())
+                        }
+                        Button("生成分享图") { controller.share(e) }
+                            .font(.callout).foregroundStyle(.secondary).fixedSize()
+                        Button(action:controller.privacy) { Image(systemName:c.hidden ? "eye.slash" : "eye") }.help("隐私模式")
+                        Button(action:controller.setup) { Image(systemName:"gearshape") }.help("设置")
+                    }.buttonStyle(.plain)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("全天成本 " + money(e.daily, c.hidden) + " · " + e.stage.rawValue)
@@ -78,13 +92,6 @@ struct CapsuleView: View {
                         }.padding(.vertical,3)
                     }
                     Text(e.line).font(.callout.bold()).lineLimit(1).minimumScaleFactor(0.72)
-                    HStack(spacing:10) {
-                        Button("生成分享图") { controller.share(e) }.buttonStyle(.borderedProminent).tint(ember)
-                        Button("＋记一笔", action: controller.record).foregroundStyle(gold)
-                        Spacer()
-                        Button(action:controller.privacy) { Image(systemName:c.hidden ? "eye.slash" : "eye") }.help("隐私模式")
-                        Button(action:controller.setup) { Image(systemName:"gearshape") }.help("设置")
-                    }.buttonStyle(.plain)
                 }.padding(.bottom,16).frame(height:256).transition(.opacity)
             }
         }.padding(.horizontal,20).frame(width:300)
