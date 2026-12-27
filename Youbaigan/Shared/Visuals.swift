@@ -5,7 +5,7 @@ let ember = Color(red: 1, green: 90/255, blue: 54/255)
 let gold = Color(red: 1, green: 176/255, blue: 32/255)
 let heat = LinearGradient(colors: [ember, gold], startPoint: .leading, endPoint: .trailing)
 let ink = Color(red: 11/255, green: 12/255, blue: 14/255)
-let notice = "按预算估算 · 本工具数据基于你自行填写的月预算与固定支出按时间均匀折算，仅作娱乐与消费感知参考，不构成实际账单或财务建议。"
+let notice = "按预算估算 · 固定开支按时间均摊，今天手记的消费即时计入。仅供消费感知参考。"
 
 extension BurnEngine {
     var netColor: Color {
@@ -104,6 +104,13 @@ struct Costs: View {
     let e: BurnEngine
     var body: some View {
         VStack(spacing: 12) {
+            if e.recorded > 0 {
+                HStack {
+                    Text("今日手记")
+                    Spacer()
+                    Text(money(e.recorded, e.config.hidden))
+                }.font(.caption.bold()).foregroundStyle(gold)
+            }
             ForEach(e.config.items) { item in
                 let ratio = e.share(item)
                 VStack(spacing: 5) {
@@ -112,7 +119,7 @@ struct Costs: View {
                         Text(ratio,format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
                         Spacer()
                         if !e.config.hidden { Text(speed(e.rate*ratio,false)).foregroundStyle(.secondary) }
-                        Text(money(e.burned*ratio,e.config.hidden))
+                        Text(money(e.fixedBurned*ratio,e.config.hidden))
                     }.font(.caption).monospacedDigit().minimumScaleFactor(0.65)
                     Bar(fraction: ratio).frame(height: 3)
                 }

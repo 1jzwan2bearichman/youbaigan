@@ -29,7 +29,7 @@ struct Handle: NSViewRepresentable {
             if dragged { window?.setFrameOrigin(NSPoint(x:origin.x+p.x-start.x,y:origin.y+p.y-start.y)) }
         }
         override func mouseUp(with event:NSEvent) {
-            if dragged { controller?.clamp() } else { controller?.toggle() }
+            if dragged { controller?.finishDrag() } else { controller?.toggle() }
         }
         override func rightMouseDown(with event:NSEvent) { controller?.privacy() }
     }
@@ -70,11 +70,17 @@ struct CapsuleView: View {
                         Text(e.detail).foregroundStyle(.secondary)
                     }.font(.caption).lineLimit(1).minimumScaleFactor(0.7)
                     Score(e:e)
-                    ScrollView { Costs(e:e).padding(.vertical,3) }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("全天成本 " + money(e.daily, c.hidden) + " · " + e.stage.rawValue)
+                                .font(.caption).foregroundStyle(.secondary)
+                            Costs(e:e)
+                        }.padding(.vertical,3)
+                    }
                     Text(e.line).font(.callout.bold()).lineLimit(1).minimumScaleFactor(0.72)
-                    HStack(spacing:16) {
+                    HStack(spacing:10) {
                         Button("生成分享图") { controller.share(e) }.buttonStyle(.borderedProminent).tint(ember)
-                        Text(e.stage.rawValue).font(.caption2).foregroundStyle(.secondary)
+                        Button("＋记一笔", action: controller.record).foregroundStyle(gold)
                         Spacer()
                         Button(action:controller.privacy) { Image(systemName:c.hidden ? "eye.slash" : "eye") }.help("隐私模式")
                         Button(action:controller.setup) { Image(systemName:"gearshape") }.help("设置")

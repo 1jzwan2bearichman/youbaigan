@@ -21,8 +21,12 @@ struct ShareCard: View {
                 Flame(rate:e.rate).frame(width:45,height:58)
             }
             Race(e:e)
-            Text(String(format:"每月为生活打工 %.2f 天",e.survivalDays)).font(.headline)
+            Text(String(format:"每月为固定开支打工 %.2f 天",e.survivalDays)).font(.headline)
             Text(show ? speed(e.rate,false) : (e.rate > 0.003 ? "烈火模式" : "文火模式")).foregroundStyle(gold).font(.caption)
+            if e.recorded > 0 {
+                Text(show ? "今日手记 " + money(e.recorded, false) : "今日已烧含手记消费")
+                    .font(.caption).foregroundStyle(gold)
+            }
             let sorted = e.config.items.sorted { $0.amount > $1.amount }
             ForEach(sorted.prefix(4)) { item in
                 HStack {

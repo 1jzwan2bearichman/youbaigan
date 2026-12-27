@@ -115,4 +115,75 @@ let restored = try JSONDecoder().decode(BudgetConfig.self,from:JSONEncoder().enc
 precondition(!restored.lunchEnabled && restored.restDay == c.restDay && restored.items[0].id == c.items[0].id)
 let short = try JSONDecoder().decode(BudgetConfig.self,from:Data(#"{"salary":5000,"start":720,"end":750}"#.utf8))
 precondition(short.valid && !short.lunchEnabled)
+
+// v1.1: ¥400 fixed per day + a ¥100 purchase. No transaction changes salary or rate.
+c = BudgetConfig(salary: 17400)
+c.items = [Expense(name: "房租", amount: 12400)]
+var spending = TodaySpending()
+let now = time(24, 12)
+func snapshot(_ date: Date, _ book: TodaySpending) -> BurnEngine {
+    BurnEngine(c, at: date, calendar: cal, spending: book)
+}
+let original = at(now)
+let empty = snapshot(now, spending)
+precondition(empty.daily == original.daily && empty.burned == original.burned &&
+             empty.target == original.target && empty.progress == original.progress &&
+             empty.net == original.net && empty.rate == original.rate)
+precondition(TodaySpending.cents(" 12.35 ") == 1235 && TodaySpending.cents("0,01") == 1)
+for input in ["", "0", "-5", "1.111", "1e2", "NaN", "1000000001"] {
+    precondition(TodaySpending.cents(input) == nil)
+}
+spending.add(cents: 10000, note: " 午饭 ", at: now, calendar: cal)
+let meal = snapshot(now, spending)
+check(meal.rate, original.rate)
+check(meal.fixedDaily, 400)
+check(meal.fixedBurned, 200)
+check(meal.recorded, 100)
+check(meal.burned, 300)
+check(meal.daily, 500)
+check(meal.net, 0)
+check(meal.progress, 0.6)
+check(meal.remaining, 200)
+precondition(meal.target == time(24,15) && meal.balance == .zero)
+precondition(meal.detail.contains("60%") && meal.detail.contains("200.00"))
+precondition(snapshot(time(24,14), spending).covered == false)
+precondition(snapshot(time(24,15), spending).covered)
+print("¥100 added:", meal.burned, meal.daily, meal.net, meal.percent, meal.payoff)
+let suite = "YoubaiganTests." + UUID().uuidString
+let defaults = UserDefaults(suiteName: suite)!
+spending.save(to: defaults)
+var restoredBook = TodaySpending.load(from: defaults)
+let first = restoredBook.entries(at: now, calendar: cal).first!
+precondition(first.note == "午饭" && first.cents == 10000)
+check(snapshot(now, restoredBook).daily, 500)
+restoredBook.add(cents: 35000, note: "", at: now, calendar: cal)
+precondition(snapshot(now, restoredBook).target == nil)
+restoredBook.remove(first.id)
+check(snapshot(now, restoredBook).recorded, 350)
+spending.remove(first.id)
+let reverted = snapshot(now, spending)
+precondition(reverted.daily == original.daily && reverted.net == original.net &&
+             reverted.progress == original.progress && reverted.target == original.target &&
+             reverted.burned == original.burned && reverted.remaining == original.remaining)
+let tomorrow = time(25,0)
+check(snapshot(tomorrow,restoredBook).recorded, 0)
+check(snapshot(tomorrow,restoredBook).burned, 0)
+check(snapshot(tomorrow,restoredBook).daily, 400)
+precondition(restoredBook.entries(at: tomorrow, calendar: cal).isEmpty)
+precondition(restoredBook.expire(at: tomorrow, calendar: cal))
+restoredBook.save(to: defaults)
+precondition(TodaySpending.load(from: defaults).entries(at: now, calendar: cal).isEmpty)
+defaults.removePersistentDomain(forName: suite)
+precondition(at(time(26,12)).menuStatus == "周末 · 不计薪")
+c.restDay = now
+precondition(at(now).menuStatus == "今天休息 · 不计薪")
+c.restDay = nil
+c.items = []
+spending.add(cents: 1200, note: "", at: now, calendar: cal)
+check(snapshot(now, spending).daily, 12)
+check(snapshot(now, spending).rate, 0)
+check(snapshot(now, spending).burned, 12)
+spending.add(cents: 19, note: "", at: tomorrow, calendar: cal)
+check(snapshot(tomorrow, spending).recorded, 0.19)
+precondition(spending.entries(at: tomorrow, calendar: cal).count == 1)
 print("BurnEngine tests passed")

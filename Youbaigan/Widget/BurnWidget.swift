@@ -4,17 +4,21 @@ import WidgetKit
 struct Entry: TimelineEntry {
     var date: Date
     var e: BurnEngine
-    init(_ c: BudgetConfig, _ time: Date) { date = time; e = BurnEngine(c, at: time) }
+    init(_ c: BudgetConfig, _ time: Date, spending: TodaySpending = .init()) {
+        date = time
+        e = BurnEngine(c, at: time, spending: spending)
+    }
 }
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(BudgetConfig(),Date()) }
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-        completion(Entry(.load(),Date()))
+        completion(Entry(.load(),Date(), spending: .load()))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let config = BudgetConfig.load()
+        let spending = TodaySpending.load()
         let start = Calendar.current.dateInterval(of: .minute, for: Date())!.start
-        let entries = (0..<60).map { Entry(config,start.addingTimeInterval(Double($0)*60)) }
+        let entries = (0..<60).map { Entry(config,start.addingTimeInterval(Double($0)*60), spending: spending) }
         completion(Timeline(entries: entries,policy: .atEnd))
     }
 }
@@ -33,7 +37,7 @@ struct Tile: View {
                         .font(.title2.bold()).foregroundStyle(e.netColor).privacySensitive()
                     Text(e.payoff).font(.caption)
                     Race(e: e, thickness: 2)
-                    Text(e.coverage + " · 预算估算").font(.caption2).foregroundStyle(.secondary)
+                    Text(e.coverage + (e.recorded > 0 ? " · 含手记" : " · 估算")).font(.caption2).foregroundStyle(.secondary)
                 } else { Text("又白干嘞").bold(); Text("打开 App 设置预算").font(.caption) }
             }.frame(maxWidth:.infinity,alignment:.leading)
             if family == .systemMedium && e.config.ready {

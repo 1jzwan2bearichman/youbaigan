@@ -14,6 +14,7 @@ import SwiftUI
 
 struct Today: View {
     @ObservedObject var store: Store
+    @LocalState private var recording = false
     @LocalState private var editing = false
     @LocalState private var sharing = false
     @LocalState private var snapshot = Date()
@@ -22,7 +23,7 @@ struct Today: View {
     var body: some View {
         let c = store.budget
         TimelineView(.periodic(from:.now,by:1)) { tick in
-            let e = BurnEngine(c,at:tick.date)
+            let e = store.engine(at:tick.date)
             ScrollView {
                 VStack(alignment:.leading,spacing:22) {
                     HStack(spacing:20) {
@@ -47,11 +48,16 @@ struct Today: View {
                         Race(e:e,thickness:6)
                         Divider()
                         Text(e.payoff).font(.title2.bold())
+                        Text("全天成本 " + money(e.daily, c.hidden)).font(.caption).foregroundStyle(.secondary)
                         Text(e.detail).foregroundStyle(.secondary)
                         if e.daily > 0 { Bar(fraction:e.progress,green:true).frame(height:3) }
                     }.padding(22).background(.ultraThinMaterial,in:RoundedRectangle(cornerRadius:28))
                     Text(e.line).font(.headline).foregroundStyle(gold)
-                    Text("今日已烧  /  按预算估算").bold()
+                    HStack {
+                        Text("今日已烧").bold()
+                        Spacer()
+                        Button("＋记一笔") { recording = true }.buttonStyle(.borderedProminent)
+                    }
                     Costs(e:e)
                     Button { snapshot = tick.date; sharing = true } label: {
                         Label("生成分享图",systemImage:"square.and.arrow.up").bold().frame(maxWidth:.infinity)
@@ -61,7 +67,9 @@ struct Today: View {
             }.onChange(of:e.net,initial:true) { _,_ in loss = e.flameLoss(after:loss) }
         }
         .background(RadialGradient(colors:[ember.opacity(0.19),.clear],center:.topLeading,startRadius:0,endRadius:450).background(ink).ignoresSafeArea())
+        .onChange(of: phase) { _, newPhase in if newPhase == .active { store.expire() } }
+        .sheet(isPresented: $recording) { SpendingSheet(store: store) { recording = false } }
         .sheet(isPresented:$editing) { Setup(store:store) { editing = false } }
-        .sheet(isPresented:$sharing) { ShareView(e:BurnEngine(c,at:snapshot)) }
+        .sheet(isPresented:$sharing) { ShareView(e:store.engine(at:snapshot)) }
     }
 }

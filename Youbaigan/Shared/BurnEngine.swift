@@ -74,6 +74,65 @@ extension BudgetConfig {
     }
 }
 
+// One local day only. Keep transactions separate from editable monthly settings.
+struct TodaySpending: Codable {
+    struct Purchase: Identifiable, Codable {
+        let id: UUID
+        let cents: Int
+        let note: String
+    }
+    private static let key = "today.spending.v1"
+    private var day: Date?
+    private var purchases: [Purchase] = []
+
+    static func cents(_ input: String) -> Int? {
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: ",", with: ".")
+        guard text.range(of: #"^[0-9]{1,10}(\.[0-9]{1,2})?$"#, options: .regularExpression) != nil,
+              let amount = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")),
+              amount > 0, amount <= 1_000_000_000 else { return nil }
+        return NSDecimalNumber(decimal: amount * 100).intValue
+    }
+
+    func entries(at now: Date, calendar: Calendar = .current) -> [Purchase] {
+        guard let day, calendar.isDate(day, inSameDayAs: now) else { return [] }
+        return purchases
+    }
+
+    func total(at now: Date, calendar: Calendar = .current) -> Double {
+        Double(entries(at: now, calendar: calendar).reduce(0) { $0 + $1.cents }) / 100
+    }
+
+    mutating func add(cents: Int, note: String, at now: Date, calendar: Calendar = .current) {
+        guard (1...100_000_000_000).contains(cents) else { return }
+        purchases = entries(at: now, calendar: calendar)
+        day = now
+        purchases.append(Purchase(id: UUID(), cents: cents,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
+    }
+
+    mutating func remove(_ id: UUID) {
+        purchases.removeAll { $0.id == id }
+    }
+
+    static func load(from storage: UserDefaults = BudgetConfig.storage) -> Self {
+        guard let data = storage.data(forKey: key),
+              let value = try? JSONDecoder().decode(Self.self, from: data) else { return Self() }
+        return value
+    }
+
+    func save(to storage: UserDefaults = BudgetConfig.storage) {
+        if purchases.isEmpty { storage.removeObject(forKey: Self.key) }
+        else if let data = try? JSONEncoder().encode(self) { storage.set(data, forKey: Self.key) }
+    }
+
+    mutating func expire(at now: Date, calendar: Calendar = .current) -> Bool {
+        guard let day, !calendar.isDate(day, inSameDayAs: now) else { return false }
+        self = Self()
+        return true
+    }
+}
+
 struct BurnEngine {
     enum Stage: String {
         case before = "上班前", working = "工作中", lunch = "午休中", lastHour = "最后一小时"
@@ -84,6 +143,7 @@ struct BurnEngine {
     let date: Date
     private let calendar: Calendar
     let rate, wage, earned, burned, daily, survivalDays: Double
+    let fixedDaily, fixedBurned, recorded: Double
     let workSeconds, workedSeconds, workProgress: Double
     let stage: Stage
     let target: Date?
@@ -98,14 +158,17 @@ struct BurnEngine {
     func share(_ item: Expense) -> Double { config.cost > 0 ? item.amount / config.cost : 0 }
     func flameLoss(after previous: Bool) -> Bool { abs(net) <= 1 ? previous : net < 0 }
 
-    init(_ c: BudgetConfig, at now: Date, calendar cal: Calendar = .current) {
+    init(_ c: BudgetConfig, at now: Date, calendar cal: Calendar = .current, spending: TodaySpending = .init()) {
         config = c
         date = now
         calendar = cal
         let day = cal.dateInterval(of: .day, for: now)!
-        daily = c.cost / Double(cal.range(of: .day, in: .month, for: now)!.count)
-        rate = daily / day.duration
-        burned = rate * now.timeIntervalSince(day.start)
+        recorded = spending.total(at: now, calendar: cal)
+        fixedDaily = c.cost / Double(cal.range(of: .day, in: .month, for: now)!.count)
+        daily = fixedDaily + recorded
+        rate = fixedDaily / day.duration
+        fixedBurned = rate * now.timeIntervalSince(day.start)
+        burned = fixedBurned + recorded
         survivalDays = c.validPay ? c.cost / c.salary * c.days : 0
 
         func clock(_ minute: Int) -> Date {
@@ -147,6 +210,9 @@ struct BurnEngine {
         } else { target = nil }
     }
 
+    var menuStatus: String {
+        workingDay ? stage.rawValue + " · " + payoff : stage.rawValue + " · 不计薪"
+    }
     var payoff: String {
         if daily == 0 { return "今日零预算" }
         guard let target else { return workingDay ? "今天工资不够回本" : stage.rawValue + " · 不计薪" }

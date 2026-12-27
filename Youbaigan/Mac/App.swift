@@ -21,10 +21,35 @@ private struct MenuStatus: View {
         if store.budget.ready {
             // The capsule timer stops while occluded. Keep the open menu current.
             TimelineView(.periodic(from: .now, by: 1)) { tick in
-                let e = desktop.running ? desktop.engine : BurnEngine(store.budget, at: tick.date)
-                Text(e.stage.rawValue + " · " + e.payoff)
+                let e = desktop.running ? desktop.engine : store.engine(at: tick.date)
+                Text(e.menuStatus)
             }
         }
+    }
+}
+
+// Persist only the collapsed frame. Expanded content can shift up temporarily.
+enum CapsulePlacement {
+    static func fit(_ frame: CGRect, in bounds: CGRect, snap: Bool = false) -> CGRect {
+        var r = frame
+        r.origin.x = max(bounds.minX, min(r.minX, bounds.maxX - r.width))
+        r.origin.y = max(bounds.minY, min(r.minY, bounds.maxY - r.height))
+        if snap {
+            let distances = [r.minX - bounds.minX, bounds.maxX - r.maxX,
+                             r.minY - bounds.minY, bounds.maxY - r.maxY]
+            switch distances.firstIndex(of: distances.min()!) {
+            case 0: r.origin.x = bounds.minX
+            case 1: r.origin.x = bounds.maxX - r.width
+            case 2: r.origin.y = bounds.minY
+            default: r.origin.y = bounds.maxY - r.height
+            }
+        }
+        return r
+    }
+
+    static func collapsed(_ frame: CGRect, in bounds: CGRect) -> CGRect {
+        let y = frame.minY == bounds.minY ? bounds.minY : frame.maxY - 48
+        return CGRect(x: frame.minX, y: y, width: frame.width, height: 48)
     }
 }
 
@@ -35,7 +60,7 @@ final class FloatingPanel: NSPanel {
 @MainActor final class Desktop: NSObject, NSApplicationDelegate, ObservableObject {
     let store = Store()
     @Published var now = Date()
-    var engine: BurnEngine { BurnEngine(store.budget, at: now) }
+    var engine: BurnEngine { store.engine(at: now) }
     @Published var expanded = false
     @Published var running = false
     private var panel: FloatingPanel!
@@ -92,6 +117,7 @@ final class FloatingPanel: NSPanel {
         case NSWorkspace.screensDidWakeNotification: sleeping = false
         default: locked = n.name.rawValue == "com.apple.screenIsLocked"
         }
+        store.expire()
         refresh()
     }
     @objc func refresh() {
@@ -111,24 +137,35 @@ final class FloatingPanel: NSPanel {
         panel.orderFrontRegardless()
         refresh()
     }
+    private var anchor: CGRect?
+    private func saveAnchor(_ frame: CGRect) {
+        anchor = frame
+        let point = NSPoint(x: frame.minX, y: frame.maxY)
+        UserDefaults.standard.set(NSStringFromPoint(point), forKey: "position")
+    }
+    func finishDrag() {
+        guard let screen = panel.screen ?? NSScreen.main else { return }
+        let bounds = screen.visibleFrame
+        let r = CapsulePlacement.fit(panel.frame, in: bounds, snap: true)
+        saveAnchor(CapsulePlacement.collapsed(r, in: bounds))
+        panel.setFrame(r, display: true)
+    }
     @objc func clamp() {
         guard let screen = panel.screen ?? NSScreen.main else { return }
         let bounds = screen.visibleFrame
-        var r = panel.frame
-        r.origin.x = max(bounds.minX,min(r.minX,bounds.maxX-r.width))
-        r.origin.y = max(bounds.minY,min(r.minY,bounds.maxY-r.height))
-        panel.setFrame(r,display:true)
-        UserDefaults.standard.set(NSStringFromPoint(NSPoint(x:r.minX,y:r.maxY)),forKey:"position")
+        let base = CapsulePlacement.fit(anchor ?? panel.frame, in: bounds)
+        saveAnchor(base)
+        var r = base
+        if expanded {
+            r.size.height = 304
+            r.origin.y = base.maxY - r.height
+        }
+        panel.setFrame(CapsulePlacement.fit(r, in: bounds), display: true)
     }
     func collapse() { if expanded { toggle() } }
     func toggle() {
-        let top = panel.frame.maxY
         let reduce = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         withAnimation(reduce ? nil : .spring(response:0.42,dampingFraction:0.78)) { expanded.toggle() }
-        var r = panel.frame
-        r.size.height = expanded ? 304 : 48
-        r.origin.y = top-r.height
-        panel.setFrame(r,display:true)
         clamp()
         if expanded {
             RegisterEventHotKey(UInt32(kVK_Escape),0,EventHotKeyID(signature:0x5942474E,id:2),GetApplicationEventTarget(),0,&escape)
@@ -150,6 +187,10 @@ final class FloatingPanel: NSPanel {
         dialog = w
         NSApp.activate()
         w.makeKeyAndOrderFront(nil)
+    }
+    func record() {
+        present(SpendingSheet(store: store) { [weak self] in self?.dialog?.close() },
+                size: NSSize(width: 390, height: 470))
     }
     func setup() {
         present(Setup(store:store) { [weak self] in self?.dialog?.close(); self?.show() },size:NSSize(width:430,height:540))
