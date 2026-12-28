@@ -9,8 +9,8 @@ settings:
     PRODUCT_BUNDLE_IDENTIFIER: cn.hookedstudio.youbaigan
     GENERATE_INFOPLIST_FILE: YES
     INFOPLIST_KEY_CFBundleDisplayName: 又白干嘞
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: "1.5"
+    CURRENT_PROJECT_VERSION: 2
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 targets:
   YoubaiganMac:
@@ -19,6 +19,10 @@ targets:
     sources: [Shared, Mac]
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        PROVISIONING_PROFILE_SPECIFIER: ""
         INFOPLIST_KEY_LSUIElement: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_APP_SANDBOX: YES
@@ -28,10 +32,15 @@ targets:
     platform: iOS
     sources: [Shared, iOS]
     dependencies:
+      - target: YoubaiganWatch
+        embed: true
       - target: BurnWidget
         embed: true
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -41,12 +50,38 @@ targets:
       path: iOS/App.entitlements
       properties:
         com.apple.security.application-groups: [group.cn.hookedstudio.youbaigan]
+  YoubaiganUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Youbaigan
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.hookedstudio.youbaigan.uitests
+        TEST_TARGET_NAME: Youbaigan
+  YoubaiganWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [Watch]
+    settings:
+      base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: cn.hookedstudio.youbaigan.watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: cn.hookedstudio.youbaigan
+        INFOPLIST_KEY_WKApplication: YES
+        SKIP_INSTALL: YES
   BurnWidget:
     type: app-extension
     platform: iOS
-    sources: [Shared/BurnEngine.swift, Shared/Visuals.swift, Widget]
+    sources: [Shared/BurnEngine.swift, Shared/Visuals.swift, Shared/Activity.swift, Widget]
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
         PRODUCT_BUNDLE_IDENTIFIER: cn.hookedstudio.youbaigan.widget
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
@@ -54,8 +89,8 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: 又白干嘞
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.5"
+        CFBundleVersion: "2"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
@@ -63,11 +98,17 @@ targets:
       properties:
         com.apple.security.application-groups: [group.cn.hookedstudio.youbaigan]
 schemes:
+  YoubaiganWatch:
+    build:
+      targets:
+        YoubaiganWatch: all
   YoubaiganMac:
     build:
       targets:
         YoubaiganMac: all
   Youbaigan:
+    test:
+      targets: [YoubaiganUITests]
     build:
       targets:
         Youbaigan: all

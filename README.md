@@ -1,49 +1,18 @@
-# 又白干嘞（Youbaigan）
+# 又白干嘞 · Youbaigan
 
-「好下班嘞」姊妹篇 · 免费的 **macOS + iOS + WidgetKit** 工资燃烧可视化小工具。
+一杯 35 元的咖啡，按 100 元时薪算，要工作 21 分钟。输入金额就能试算，确认后才记入当天开支。
 
-实时把月度固定支出（房租、车贷、吃饭、其他等）按秒折算成燃烧速率（`¥X.XXXX/秒`），与「今日已赚」双轨赛跑：净赚呈翡翠绿、净亏冒余烬橙红，搭配回本时间、分类燃烧明细、隐私模式与默认脱敏分享图。
+「又白干嘞」用月薪、工时和固定预算估算当日收支。实时净额扣除截至此刻的消耗，回本时间按全天成本计算。所有数据仅供消费感知参考。
 
-> 口径说明：按预算估算，所有数据基于用户自行填写的月预算与固定支出按时间均匀折算，仅作娱乐与消费感知参考，不构成实际账单或财务建议。
+## v1.5 快速上手
 
-## 目录结构
+1. 填写税后月薪、工时和固定开支。每天单独记录的消费无需重复填。
+2. 首页查看今日净额和回本时间。点「记一笔」输入金额，先看需要工作多久，再决定是否确认。
+3. 「为谁打工」按开支顺序展示全天工时分配，「支出明细」显示各项消耗。日历仅统计已记录的日期。
 
-```text
-.
-├── Youbaigan/          # Xcode 工程（Shared / Mac / iOS / Widget / Tests）
-├── docs/
-│   └── SPEC.md         # 产品设计、动效、工程与 iOS/WidgetKit 规格说明
-├── design/
-│   └── icon-1024.png   # 「胶囊核心」初版 1024×1024 应用图标
-└── screenshots/        # 独立构建与实机/模拟器验收截图
-    ├── mac-capsule.png     # macOS 常驻悬浮胶囊（300×48 pt）
-    ├── mac-expanded.png    # macOS 展开态（分类燃烧 + 文案 + 分享入口）
-    ├── ios-setup.png       # iOS 首次预算设置向导
-    ├── ios-app.png         # iOS 今日战况与回本时间主界面
-    └── ios-widget.png      # iOS 桌面 WidgetKit 小号 + 中号小组件
-```
+- **Mac** 在菜单栏打开预算设置，滚动胶囊切换模式，⌥⌘B 记一笔，右键或 ⌃⌥⌘P 遮蔽金额。偏好里可以调整悬停、透明度、贴边、登录启动、低功耗和记账快捷键。
+- **iPhone 和 iPad** 支持当日手记、撤销、回本提醒、下班结算、周报月报和快捷指令。回本前可主动开启实时活动，支持的 iPhone 可在灵动岛查看倒计时。
+- **组件与手表** 支持小号、中号、锁屏组件和三种桌面配色。Apple Watch 通过配对手机获取最近一次同步的回本时间。
+- **数据选择** 预算和手记保存在本机。日历汇总、历史明细和通知可分别开启。分享图默认不显示金额、备注和分类名。
 
-## 界面预览
-
-| macOS 常驻胶囊 | macOS 展开态 |
-| :---: | :---: |
-| ![macOS Capsule](screenshots/mac-capsule.png) | ![macOS Expanded](screenshots/mac-expanded.png) |
-
-| iOS 首次设置 | iOS 今日战况 | iOS 桌面小组件（小 + 中） |
-| :---: | :---: | :---: |
-| ![iOS Setup](screenshots/ios-setup.png) | ![iOS App](screenshots/ios-app.png) | ![iOS Widget](screenshots/ios-widget.png) |
-
-## 本地构建与测试
-
-在 `Youbaigan/` 目录下执行（环境：Xcode 27.3，macOS 14+ / iOS 17+）：
-
-```sh
-# 核心计算测试
-swiftc Shared/BurnEngine.swift Tests/main.swift -o /tmp/YoubaiganEngineTests && /tmp/YoubaiganEngineTests
-
-# macOS App
-xcodebuild -project Youbaigan.xcodeproj -scheme YoubaiganMac -destination 'platform=macOS' build
-
-# iOS 模拟器 App（含嵌入式 BurnWidget.appex）
-xcodebuild -project Youbaigan.xcodeproj -scheme Youbaigan -sdk iphonesimulator build
-```
+[构建、测试与签名](Youbaigan/README.md) · [版本说明和验收清单](docs/V1.5.md) · [早期产品规格](docs/SPEC.md)

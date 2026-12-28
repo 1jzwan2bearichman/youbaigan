@@ -5,7 +5,7 @@ let ember = Color(red: 1, green: 90/255, blue: 54/255)
 let gold = Color(red: 1, green: 176/255, blue: 32/255)
 let heat = LinearGradient(colors: [ember, gold], startPoint: .leading, endPoint: .trailing)
 let ink = Color(red: 11/255, green: 12/255, blue: 14/255)
-let notice = "按预算估算 · 固定开支按时间均摊，今天手记的消费即时计入。仅供消费感知参考。"
+let notice = "按预算估算，仅供参考。"
 
 extension BurnEngine {
     var netColor: Color {
@@ -16,7 +16,7 @@ extension BurnEngine {
         }
     }
     var netText: String { money(net, false, signed: balance != .zero) }
-    var summary: String { config.hidden ? coverage : netText }
+    var summary: String { !workingDay ? "已用 " + money(burned,config.hidden) : config.hidden ? coverage : netText }
     var netLabel: String {
         switch balance {
         case .negative: return "当前净亏"
@@ -111,14 +111,13 @@ struct Costs: View {
                     Text(money(e.recorded, e.config.hidden))
                 }.font(.caption.bold()).foregroundStyle(gold)
             }
-            ForEach(e.config.items) { item in
+            ForEach(e.config.items.filter { $0.amount > 0 }) { item in
                 let ratio = e.share(item)
                 VStack(spacing: 5) {
                     HStack {
-                        Text(item.name).lineLimit(1)
+                        Text(e.config.hidden ? "固定开支" : item.name).lineLimit(1)
                         Text(ratio,format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
                         Spacer()
-                        if !e.config.hidden { Text(speed(e.rate*ratio,false)).foregroundStyle(.secondary) }
                         Text(money(e.fixedBurned*ratio,e.config.hidden))
                     }.font(.caption).monospacedDigit().minimumScaleFactor(0.65)
                     Bar(fraction: ratio).frame(height: 3)

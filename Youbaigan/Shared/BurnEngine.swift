@@ -16,6 +16,11 @@ struct BudgetConfig: Codable {
     var lunchStart = 720
     var lunchEnd = 780
     var restDay: Date?
+    var rota: String?
+    var longWeek: Date?
+    var overrides: [String: Bool]?
+    var voice: String?
+    var theme: String?
     var items = ["房租","车贷","吃饭","其他"].map { Expense(name: $0) }
     var hidden = false
     var ready = false
@@ -67,6 +72,11 @@ extension BudgetConfig {
         lunchEnd = try box.decodeIfPresent(Int.self, forKey: .lunchEnd) ?? lunchEnd
         // A legacy shift entirely inside noon would otherwise lose its configuration.
         lunchEnabled = try box.decodeIfPresent(Bool.self, forKey: .lunchEnabled) ?? validSchedule
+        rota = try box.decodeIfPresent(String.self, forKey: .rota)
+        longWeek = try box.decodeIfPresent(Date.self, forKey: .longWeek)
+        overrides = try box.decodeIfPresent([String: Bool].self, forKey: .overrides)
+        voice = try box.decodeIfPresent(String.self, forKey: .voice)
+        theme = try box.decodeIfPresent(String.self, forKey: .theme)
         restDay = try box.decodeIfPresent(Date.self, forKey: .restDay)
         items = try box.decodeIfPresent([Expense].self, forKey: .items) ?? items
         hidden = try box.decodeIfPresent(Bool.self, forKey: .hidden) ?? hidden
@@ -103,11 +113,11 @@ struct TodaySpending: Codable {
         Double(entries(at: now, calendar: calendar).reduce(0) { $0 + $1.cents }) / 100
     }
 
-    mutating func add(cents: Int, note: String, at now: Date, calendar: Calendar = .current) {
+    mutating func add(cents: Int, note: String, at now: Date, calendar: Calendar = .current, id:UUID = UUID()) {
         guard (1...100_000_000_000).contains(cents) else { return }
         purchases = entries(at: now, calendar: calendar)
         day = now
-        purchases.append(Purchase(id: UUID(), cents: cents,
+        purchases.append(Purchase(id: id, cents: cents,
             note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 
@@ -145,6 +155,7 @@ struct BurnEngine {
     let rate, wage, earned, burned, daily, survivalDays: Double
     let fixedDaily, fixedBurned, recorded: Double
     let workSeconds, workedSeconds, workProgress: Double
+    let shiftStart, shiftEnd, pauseStart, pauseEnd: Date
     let stage: Stage
     let target: Date?
     var workingDay: Bool { stage != .weekend && stage != .rest }
@@ -154,7 +165,7 @@ struct BurnEngine {
     var remaining: Double { covered ? 0 : max(0, daily - earned) }
     var progress: Double { daily > 0 ? (covered ? 1 : min(1.0.nextDown, earned / daily)) : 0 }
     var percent: String { daily > 0 ? "\(Int(floor(progress * 100)))%" : "—" }
-    var coverage: String { daily > 0 ? "全天覆盖 " + percent : "零预算" }
+    var coverage: String { !workingDay ? "休息日" : daily > 0 ? "全天覆盖 " + percent : "零预算" }
     func share(_ item: Expense) -> Double { config.cost > 0 ? item.amount / config.cost : 0 }
     func flameLoss(after previous: Bool) -> Bool { abs(net) <= 1 ? previous : net < 0 }
 
@@ -183,8 +194,11 @@ struct BurnEngine {
         let second = max(0, end.timeIntervalSince(resume))
         workSeconds = first + second
 
-        if let rest = c.restDay, cal.isDate(rest, inSameDayAs: now) { stage = .rest }
-        else if c.weekdaysOnly && [1,7].contains(cal.component(.weekday, from: now)) { stage = .weekend }
+        shiftStart = start
+        shiftEnd = end
+        pauseStart = pause
+        pauseEnd = resume
+        if let off = c.offStage(now, cal) { stage = off }
         else if now < start { stage = .before }
         else if now >= end { stage = .after }
         else if now >= pause && now < resume { stage = .lunch }
@@ -220,11 +234,23 @@ struct BurnEngine {
         return covered ? "已于 \(clock) 回本" : "预计 \(clock) 回本"
     }
     var detail: String {
+        if !workingDay { return "休息也是生活的一部分" }
         if daily == 0 { return "无须回本" }
         if config.hidden || remaining == 0 { return coverage }
         return coverage + String(format: " · 还差¥%.2f", remaining)
     }
     var line: String {
+        if config.voice == "极简" { return "" }
+        if config.voice == "温柔" {
+            if !workingDay { return "今天留点时间给自己。" }
+            if covered { return "今天的生活费攒够了，辛苦啦。" }
+            if stage == .after { return "今天就到这里，早点休息。" }
+            return stage == .lunch ? "慢慢吃，好好休息。" : "按自己的节奏来。"
+        }
+        if stage == .before { return "人还没醒，房租已经开始跑了。" }
+        if stage == .after { return covered ? "今天没白干，收工！" : "今天辛苦了，明天再说。" }
+        if covered && recorded > 0 { return "花过了，也赚回来了。" }
+        if stage == .lastHour && calendar.component(.weekday, from:date) == 6 { return "再烧一会儿，就能换个地方烧了。" }
         if daily == 0 { return "今天的预算是零。" }
         if !workingDay { return "你放假了，生活费没有。" }
         if covered { return "今天的生活费，拿下了。" }
@@ -232,5 +258,104 @@ struct BurnEngine {
         if progress > 0.9 { return "再坚持一会儿，就轮到给自己打工了。" }
         if balance == .negative { return "人还没回本，钱已经先走了。" }
         return "暂时跑赢了生活，别急着点奶茶。"
+    }
+}
+
+extension BudgetConfig {
+    static func key(_ date: Date, _ cal: Calendar = .current) -> String {
+        let parts = cal.dateComponents([.year,.month,.day], from:date)
+        return String(format:"%04d-%02d-%02d",parts.year!,parts.month!,parts.day!)
+    }
+
+    func offStage(_ day: Date, _ cal: Calendar) -> BurnEngine.Stage? {
+        if let work = overrides?[Self.key(day, cal)] { return work ? nil : .rest }
+        if let restDay, cal.isDate(restDay,inSameDayAs:day) { return .rest }
+        let weekday = cal.component(.weekday,from:day)
+        switch rota {
+        case "每天": return nil
+        case "单休": return weekday == 1 ? .weekend : nil
+        case "大小周":
+            if weekday == 1 { return .weekend }
+            guard weekday == 7 else { return nil }
+            let anchor = longWeek ?? Date(timeIntervalSince1970:0)
+            let monday = cal.date(byAdding:.day,value:-((cal.component(.weekday,from:anchor)+5)%7),to:anchor)!
+            let delta = cal.dateComponents([.day],from:cal.startOfDay(for:monday),to:cal.startOfDay(for:day)).day!
+            return Int(floor(Double(delta)/7)).isMultiple(of:2) ? nil : .weekend
+        default: return weekdaysOnly && [1,7].contains(weekday) ? .weekend : nil
+        }
+    }
+}
+
+func labor(_ seconds: Double) -> String {
+    guard seconds.isFinite, seconds > 0 else { return "0 分钟" }
+    if seconds < 59.999 { return "不到 1 分钟" }
+    let minutes = Int(min(1e15,(seconds / 60).rounded()))
+    return (minutes >= 60 ? "\(minutes/60) 小时" : "") + (minutes%60 > 0 ? "\(minutes%60) 分钟" : "")
+}
+
+func hm(_ date: Date, _ cal: Calendar = .current) -> String {
+    String(format:"%02d:%02d",cal.component(.hour,from:date),cal.component(.minute,from:date))
+}
+
+extension BurnEngine {
+    var surplus: Double { earned - daily }
+    var ownSeconds: Double { workingDay && wage > 0 ? max(0,surplus / wage) : 0 }
+    struct Segment {
+        let name: String
+        let start: Date?
+        let duration: Double
+        let endSeconds: Double
+        let personal: Bool
+    }
+    // Allocate paid time only. The next segment at noon starts after the break.
+    var segments: [Segment] {
+        guard workingDay, wage > 0 else { return [] }
+        var rows = [Segment]()
+        var used = 0.0
+        let first = pauseStart.timeIntervalSince(shiftStart)
+        func append(_ name:String, _ amount:Double, personal:Bool = false) {
+            guard amount > 0 else { return }
+            let clock = used < first - 0.000001 ? shiftStart.addingTimeInterval(used) : pauseEnd.addingTimeInterval(max(0,used-first))
+            let seconds = amount / wage
+            rows.append(Segment(name:name,start:used < workSeconds ? clock : nil,duration:seconds,endSeconds:used+seconds,personal:personal))
+            used += seconds
+        }
+        for item in config.items { append(config.hidden ? "固定开支" : item.name,fixedDaily * share(item)) }
+        append("今日手记",recorded)
+        append("自己", max(0,workSeconds-used)*wage,personal:true)
+        return rows
+    }
+    var allocation: String {
+        guard stage == .working || stage == .lastHour,
+              let current = segments.first(where: { $0.endSeconds > workedSeconds }) else { return stage.rawValue }
+        return "给\(current.name)打工 · 还剩 " + labor(current.endSeconds-workedSeconds)
+    }
+    var countdown: String {
+        guard let target, !covered else { return payoff }
+        let s = Int(ceil(target.timeIntervalSince(date)))
+        return String(format:"距回本 %02d:%02d:%02d",s/3600,s/60%60,s%60)
+    }
+}
+
+struct DayReport: Codable, Identifiable {
+    let id: String
+    let day: Date
+    let pay, fixed, extra, personal: Double
+    let work: Bool
+    let payoffMinute: Int?
+    let details: [TodaySpending.Purchase]?
+    init(_ config:BudgetConfig, _ date:Date, _ spending:TodaySpending, keep:Bool, cal:Calendar = .current) {
+        day = cal.startOfDay(for:date)
+        id = BudgetConfig.key(day,cal)
+        let e = BurnEngine(config,at:cal.dateInterval(of:.day,for:date)!.end.addingTimeInterval(-0.001),calendar:cal,spending:spending)
+        work = e.workingDay
+        pay = work ? config.salary/config.days : 0
+        fixed = e.fixedDaily
+        extra = e.recorded
+        personal = work && e.wage > 0 ? max(0,(pay-e.daily)/e.wage) : 0
+        if let target = e.target {
+            payoffMinute = cal.isDate(target,inSameDayAs:day) ? cal.component(.hour,from:target)*60+cal.component(.minute,from:target) : 1440
+        } else { payoffMinute = nil }
+        details = keep ? spending.entries(at:date,calendar:cal) : nil
     }
 }
