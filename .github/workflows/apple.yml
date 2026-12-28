@@ -1,0 +1,27 @@
+name: Apple platforms
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: Youbaigan
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test calculations and storage
+        run: |
+          swiftc Shared/BurnEngine.swift Tests/main.swift -o "$RUNNER_TEMP/engine"
+          "$RUNNER_TEMP/engine"
+      - name: Build macOS
+        run: xcodebuild -quiet -project Youbaigan.xcodeproj -scheme YoubaiganMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Build iPhone, Widget and Watch
+        run: xcodebuild -quiet -project Youbaigan.xcodeproj -scheme Youbaigan -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
