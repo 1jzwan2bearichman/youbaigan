@@ -187,3 +187,19 @@ spending.add(cents: 19, note: "", at: tomorrow, calendar: cal)
 check(snapshot(tomorrow, spending).recorded, 0.19)
 precondition(spending.entries(at: tomorrow, calendar: cal).count == 1)
 print("BurnEngine tests passed")
+
+var plan = BudgetConfig(salary:17400,days:21.75,start:540,end:1080)
+plan.items = [Expense(name:"房租",amount:9300),Expense(name:"通勤",amount:3100)]
+let shift = BurnEngine(plan,at:time(24,15),calendar:cal)
+precondition(shift.segments.map(\.start) == [time(24,9),time(24,13),time(24,14)])
+check(shift.ownSeconds,3600)
+precondition(labor(35/shift.wage) == "21 分钟")
+plan.rota = "大小周"
+plan.longWeek = time(24,0)
+precondition(plan.offStage(time(26,10),cal) == nil && plan.offStage(time(19,10),cal) == .weekend)
+plan.overrides = ["2026-12-26":false,"2026-12-27":true]
+precondition(plan.offStage(time(26,10),cal) == .rest && plan.offStage(time(27,10),cal) == nil)
+let summary = DayReport(plan,time(24,12),TodaySpending(),keep:false,cal:cal)
+precondition(summary.payoffMinute == 840 && summary.details == nil)
+check(summary.personal,14400)
+print("Shift and report tests passed")
