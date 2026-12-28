@@ -1,0 +1,55 @@
+import XCTest
+
+final class Smoke: XCTestCase {
+    func testFirstRunAndPreview() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let salary = app.textFields["月薪"]
+        guard salary.waitForExistence(timeout: 5) else {
+            throw XCTSkip(
+                "Run on a fresh simulator to exercise onboarding without modifying an existing budget.")
+        }
+        salary.tap()
+        salary.typeText("17400")
+        app.buttons["下一步"].tap()
+        let cost = app.textFields["0"].firstMatch
+        XCTAssertTrue(cost.waitForExistence(timeout: 4))
+        cost.tap()
+        cost.typeText("9300")
+        app.buttons["下一步"].tap()
+        app.buttons["开始烧吧"].tap()
+        let add = app.buttons["记一笔"]
+        XCTAssertTrue(add.waitForExistence(timeout: 4))
+        capture("home")
+        add.tap()
+        let amount = app.textFields["金额（元）"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 4))
+        amount.tap()
+        amount.typeText("35")
+        XCTAssertTrue(app.staticTexts["又白干了 21 分钟"].waitForExistence(timeout: 3))
+        capture("preview")
+        app.buttons["确认记入"].tap()
+        let undo = app.buttons["已记入 · 撤销"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 3))
+        undo.tap()
+        XCTAssertFalse(undo.exists)
+        app.buttons["完成"].tap()
+        app.buttons["打工日历"].tap()
+        XCTAssertTrue(app.staticTexts["打工日历"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["day-1"].exists)
+        app.switches["保存每日汇总到本机"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["summary-pay"].waitForExistence(timeout: 3))
+        capture("calendar")
+        app.buttons["完成"].tap()
+        app.buttons["切换隐私模式"].tap()
+        app.buttons["预算设置"].tap()
+        XCTAssertTrue(app.buttons["临时查看设置"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.textFields["月薪"].exists)
+    }
+    private func capture(_ name: String) {
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        image.name = name
+        image.lifetime = .keepAlways
+        add(image)
+    }
+}

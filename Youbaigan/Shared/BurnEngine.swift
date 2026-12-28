@@ -113,11 +113,11 @@ struct TodaySpending: Codable {
         Double(entries(at: now, calendar: calendar).reduce(0) { $0 + $1.cents }) / 100
     }
 
-    mutating func add(cents: Int, note: String, at now: Date, calendar: Calendar = .current) {
+    mutating func add(cents: Int, note: String, at now: Date, calendar: Calendar = .current, id:UUID = UUID()) {
         guard (1...100_000_000_000).contains(cents) else { return }
         purchases = entries(at: now, calendar: calendar)
         day = now
-        purchases.append(Purchase(id: UUID(), cents: cents,
+        purchases.append(Purchase(id: id, cents: cents,
             note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 

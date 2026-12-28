@@ -16,7 +16,7 @@ extension BurnEngine {
         }
     }
     var netText: String { money(net, false, signed: balance != .zero) }
-    var summary: String { config.hidden ? coverage : netText }
+    var summary: String { !workingDay ? "已用 " + money(burned,config.hidden) : config.hidden ? coverage : netText }
     var netLabel: String {
         switch balance {
         case .negative: return "当前净亏"
@@ -115,7 +115,7 @@ struct Costs: View {
                 let ratio = e.share(item)
                 VStack(spacing: 5) {
                     HStack {
-                        Text(item.name).lineLimit(1)
+                        Text(e.config.hidden ? "固定开支" : item.name).lineLimit(1)
                         Text(ratio,format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
                         Spacer()
                         if !e.config.hidden { Text(speed(e.rate*ratio,false)).foregroundStyle(.secondary) }
