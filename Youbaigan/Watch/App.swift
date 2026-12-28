@@ -32,7 +32,7 @@ final class WatchStatus: NSObject, ObservableObject, WCSessionDelegate {
                             Text("今天已回本").foregroundStyle(.mint)
                         } else {
                             Text(status.data["label"] as? String ?? "").bold()
-                            if target > tick.date { Text(timerInterval: date...target).monospacedDigit() }
+                            if target > tick.date { Text(timerInterval: min(date, target)...target).monospacedDigit() }
                         }
                         Text("同步于 " + date.formatted(date: .omitted, time: .shortened)).font(.caption2)
                             .foregroundStyle(.secondary)

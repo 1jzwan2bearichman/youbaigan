@@ -50,7 +50,9 @@ struct Journal: View {
         let unit: Calendar.Component = weekly ? .weekOfYear : .month
         let span = cal.dateInterval(of: unit, for: date)!
         let days = cal.dateComponents([.day], from: span.start, to: span.end).day!
-        let rows = store.history.filter { span.contains($0.day) && $0.day < span.end }
+        let startKey = BudgetConfig.key(span.start, cal)
+        let endKey = BudgetConfig.key(cal.date(byAdding: .day, value: max(0, days - 1), to: span.start)!, cal)
+        let rows = store.history.filter { $0.id >= startKey && $0.id <= endKey }
         let times = rows.compactMap(\.payoffMinute)
         let hidden = store.budget.hidden
         ScrollView {

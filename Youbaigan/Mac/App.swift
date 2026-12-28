@@ -60,7 +60,7 @@ enum CapsulePlacement {
 }
 
 final class FloatingPanel: NSPanel {
-    override var canBecomeKey: Bool { false }
+    override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 }
 @MainActor final class Desktop: NSObject, NSApplicationDelegate, ObservableObject {
@@ -84,8 +84,9 @@ final class FloatingPanel: NSPanel {
     func applicationDidFinishLaunching(_ notification: Notification) {
         panel = FloatingPanel(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 48),
-            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.level = .floating
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        panel.isFloatingPanel = false
+        panel.level = .normal
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
         panel.hidesOnDeactivate = false
         panel.isOpaque = false
@@ -173,7 +174,8 @@ final class FloatingPanel: NSPanel {
             return
         }
         clamp()
-        panel.orderFrontRegardless()
+        NSApp.activate()
+        panel.makeKeyAndOrderFront(nil)
         refresh()
     }
     private var anchor: CGRect?

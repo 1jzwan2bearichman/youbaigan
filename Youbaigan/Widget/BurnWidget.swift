@@ -126,11 +126,17 @@ struct CountdownActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { Image(systemName: "flame.fill").foregroundStyle(ember) }
                 DynamicIslandExpandedRegion(.center) { Text(context.isStale ? "请打开应用更新" : context.state.label) }
-                DynamicIslandExpandedRegion(.bottom) { TimerLabel(target: context.state.target) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if !context.isStale { TimerLabel(target: context.state.target) }
+                }
             } compactLeading: {
                 Image(systemName: "flame.fill").foregroundStyle(ember)
             } compactTrailing: {
-                TimerLabel(target: context.state.target).frame(width: 66)
+                if context.isStale {
+                    Text("已到").font(.caption2).foregroundStyle(gold)
+                } else {
+                    TimerLabel(target: context.state.target).frame(width: 66)
+                }
             } minimal: {
                 Image(systemName: "flame.fill").foregroundStyle(gold)
             }

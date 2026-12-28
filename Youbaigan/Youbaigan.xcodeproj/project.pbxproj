@@ -9,9 +9,11 @@
 /* Begin PBXBuildFile section */
 		11B4F0D8C3DF3B63AFFBB3D0 /* Smoke.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F8239A42C9F6E828416CB5D /* Smoke.swift */; };
 		122D1D1AC760A486D18690C8 /* Visuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */; };
+		12FFEA6B5F30F83EFE4E0D7E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
 		1B1ED2786274DB526775E90F /* BurnWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1BDABFF66E5CDDEFEBC2F44C /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0967CADDDF0DB6796F0BF0FA /* Services.swift */; };
 		1DB7C7A354606B77218819C6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B05874C8F459608FC013CC9 /* Assets.xcassets */; };
+		1E12DC95122C3FE7821688DA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
 		37AECA097386CDD97030C1F0 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787B4B1AC5A6514381A048A3 /* App.swift */; };
 		39D73695EB372E66C81748AE /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E638C16671C84E3EB033EF0 /* Insights.swift */; };
 		411922B517A8EAD506ED8585 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8B6B27C3092988F83A088C /* Activity.swift */; };
@@ -33,9 +35,11 @@
 		9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
 		AF6FD1B95DF4FDCFD478F931 /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
 		B6A944DDE9CE26DAFCDD1C40 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A292DAE0024601476B183A80 /* Assets.xcassets */; };
+		BC6F1C7C30B964D292D3FC91 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
 		C43BE468368564677B3D6DD5 /* Visuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */; };
 		CD9A339B79E39F627DE76050 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8B6B27C3092988F83A088C /* Activity.swift */; };
 		D906B35C343278E46C3C4C0F /* YoubaiganWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E419124CCC94EC70D6A83087 /* YoubaiganWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E1566080A65A1F952916AC76 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
 		E29A552265FE3F33A9041F0F /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
 /* End PBXBuildFile section */
 
@@ -90,12 +94,13 @@
 
 /* Begin PBXFileReference section */
 		0967CADDDF0DB6796F0BF0FA /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
-		173861891467CFD403CAB61F /* Youbaigan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Youbaigan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		173861891467CFD403CAB61F /* Youbaigan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Youbaigan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		17544B8085EF5C0C71FA4948 /* Setup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setup.swift; sourceTree = "<group>"; };
 		1888CA709552E68F48A896CA /* BurnWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnWidget.swift; sourceTree = "<group>"; };
 		27DC27DD9641D103893929E4 /* Options.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Options.swift; sourceTree = "<group>"; };
 		3124E90863FDB960F7FD3752 /* YoubaiganMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YoubaiganMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capsule.swift; sourceTree = "<group>"; };
+		37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3B05874C8F459608FC013CC9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5216C891C014640C0EC0E6DB /* Share.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Share.swift; sourceTree = "<group>"; };
 		5F8239A42C9F6E828416CB5D /* Smoke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Smoke.swift; sourceTree = "<group>"; };
@@ -113,7 +118,7 @@
 		CD805302ED399AA2794144FF /* YoubaiganUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = YoubaiganUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E419124CCC94EC70D6A83087 /* YoubaiganWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YoubaiganWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E533E50EC5FAAB5824EC6AAE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BurnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAF6CB0463ED3F401DAEC7E0 /* BurnWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BurnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F6D3F46ACABCE99947AA1D8D /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -188,6 +193,7 @@
 				8C8B6B27C3092988F83A088C /* Activity.swift */,
 				AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */,
 				7E638C16671C84E3EB033EF0 /* Insights.swift */,
+				37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */,
 				0967CADDDF0DB6796F0BF0FA /* Services.swift */,
 				17544B8085EF5C0C71FA4948 /* Setup.swift */,
 				5216C891C014640C0EC0E6DB /* Share.swift */,
@@ -232,6 +238,7 @@
 			buildConfigurationList = 62A77816447AAF0459A8281B /* Build configuration list for PBXNativeTarget "BurnWidget" */;
 			buildPhases = (
 				BEFAE6A133C98A39070A1EA9 /* Sources */,
+				EF78E7907D8F6EDC9CF10B4B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -311,6 +318,22 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					20D4CD8EC0A68947E6FE4FD4 = {
+						DevelopmentTeam = M38WW9P3SS;
+						ProvisioningStyle = Automatic;
+					};
+					7A9FD33D9699CC7547A06490 = {
+						DevelopmentTeam = M38WW9P3SS;
+						ProvisioningStyle = Automatic;
+					};
+					982F27D15C746F738E206E74 = {
+						DevelopmentTeam = M38WW9P3SS;
+						ProvisioningStyle = Automatic;
+					};
+					C90EFD94203403098CE0216B = {
+						DevelopmentTeam = M38WW9P3SS;
+						ProvisioningStyle = Automatic;
+					};
 					E98721A554BE6EA176466DA6 = {
 						TestTargetID = C90EFD94203403098CE0216B;
 					};
@@ -345,6 +368,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				79E254296070D70AE497BBF5 /* Assets.xcassets in Resources */,
+				1E12DC95122C3FE7821688DA /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -353,6 +377,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B6A944DDE9CE26DAFCDD1C40 /* Assets.xcassets in Resources */,
+				E1566080A65A1F952916AC76 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -361,6 +386,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				1DB7C7A354606B77218819C6 /* Assets.xcassets in Resources */,
+				BC6F1C7C30B964D292D3FC91 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF78E7907D8F6EDC9CF10B4B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12FFEA6B5F30F83EFE4E0D7E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -473,11 +507,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				COMBINE_HIDPI_IMAGES = YES;
 				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_TEAM = M38WW9P3SS;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -561,11 +596,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				COMBINE_HIDPI_IMAGES = YES;
 				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_TEAM = M38WW9P3SS;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -631,6 +667,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "又白干嘞";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.5;
@@ -752,6 +789,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "又白干嘞";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.5;

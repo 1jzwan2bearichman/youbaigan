@@ -102,7 +102,10 @@ struct Today: View {
                     }.buttonStyle(.bordered).controlSize(.large).tint(.white)
                     Text(notice).font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 }.monospacedDigit().padding(22).frame(maxWidth: 600)
-            }.onChange(of: e.covered) { _, value in store.celebrate(value) }
+            }.onChange(of: e.covered) { _, value in
+                store.celebrate(value)
+                LiveSession.refresh(e)
+            }
         }
         .background(
             RadialGradient(

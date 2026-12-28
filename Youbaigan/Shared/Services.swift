@@ -53,12 +53,15 @@ extension Store {
         }
     }
     func notify() {
-        pending?.cancel()
+        let previous = pending
+        previous?.cancel()
         let center = UNUserNotificationCenter.current()
         let ids = (0..<14).map { "payoff.\($0)" }
-        center.removePendingNotificationRequests(withIdentifiers: ids)
-        guard budget.ready, alerts else { return }
         pending = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            center.removePendingNotificationRequests(withIdentifiers: ids)
+            guard budget.ready, alerts else { return }
             for (i, id) in ids.enumerated() {
                 guard !Task.isCancelled else { return }
                 let day = Calendar.current.date(byAdding: .day, value: i, to: Date())!

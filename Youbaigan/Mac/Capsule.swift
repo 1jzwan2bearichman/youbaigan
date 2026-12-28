@@ -19,6 +19,8 @@ struct Handle: NSViewRepresentable {
         var dragged = false
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
         override func mouseDown(with event: NSEvent) {
+            NSApp.activate()
+            window?.makeKeyAndOrderFront(nil)
             start = NSEvent.mouseLocation
             origin = window?.frame.origin ?? .zero
             dragged = false

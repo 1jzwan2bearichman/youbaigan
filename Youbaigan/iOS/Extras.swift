@@ -27,24 +27,29 @@ struct LiveButton: View {
     @LocalState var active = !Activity<PayoffAttributes>.activities.isEmpty
     @LocalState var message = ""
     var body: some View {
-        if active || (e.target != nil && !e.covered) {
-            Button {
-                active = !Activity<PayoffAttributes>.activities.isEmpty
-                if active {
-                    LiveSession.refresh(e, stop: true)
-                    active = false
-                } else if let content = LiveSession.content(e) {
-                    do {
-                        _ = try Activity.request(
-                            attributes: PayoffAttributes(), content: content, pushType: nil)
-                        active = true
-                        message = ""
-                    } catch { message = "无法开启，请检查系统实时活动设置。" }
+        Group {
+            if active || (e.target != nil && !e.covered) {
+                Button {
+                    active = !Activity<PayoffAttributes>.activities.isEmpty
+                    if active {
+                        LiveSession.refresh(e, stop: true)
+                        active = false
+                    } else if let content = LiveSession.content(e) {
+                        do {
+                            _ = try Activity.request(
+                                attributes: PayoffAttributes(), content: content, pushType: nil)
+                            active = true
+                            message = ""
+                        } catch { message = "无法开启，请检查系统实时活动设置。" }
+                    }
+                } label: {
+                    Label(active ? "结束实时活动" : "锁屏与灵动岛倒计时", systemImage: "timer")
                 }
-            } label: {
-                Label(active ? "结束实时活动" : "锁屏与灵动岛倒计时", systemImage: "timer")
+                if !message.isEmpty { Text(message).font(.caption) }
             }
-            if !message.isEmpty { Text(message).font(.caption) }
+        }
+        .onChange(of: e.covered) { _, covered in
+            if covered { active = false }
         }
     }
 }
