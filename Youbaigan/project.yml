@@ -17,12 +17,12 @@ targets:
     type: application
     platform: macOS
     sources: [Shared, Mac]
-    entitlements:
-      path: Mac/Mac.entitlements
-      properties:
-        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)cn.hookedstudio.youbaigan
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        PROVISIONING_PROFILE_SPECIFIER: ""
         INFOPLIST_KEY_LSUIElement: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_APP_SANDBOX: YES
@@ -38,6 +38,8 @@ targets:
         embed: true
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -47,7 +49,6 @@ targets:
     entitlements:
       path: iOS/App.entitlements
       properties:
-        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)cn.hookedstudio.youbaigan
         com.apple.security.application-groups: [group.cn.hookedstudio.youbaigan]
   YoubaiganUITests:
     type: bundle.ui-testing
@@ -66,6 +67,8 @@ targets:
     sources: [Watch]
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
         PRODUCT_BUNDLE_IDENTIFIER: cn.hookedstudio.youbaigan.watchkitapp
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: cn.hookedstudio.youbaigan
@@ -77,6 +80,8 @@ targets:
     sources: [Shared/BurnEngine.swift, Shared/Visuals.swift, Shared/Activity.swift, Widget]
     settings:
       base:
+        DEVELOPMENT_TEAM: M38WW9P3SS
+        CODE_SIGN_STYLE: Automatic
         PRODUCT_BUNDLE_IDENTIFIER: cn.hookedstudio.youbaigan.widget
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES

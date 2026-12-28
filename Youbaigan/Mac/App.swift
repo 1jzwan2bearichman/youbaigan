@@ -268,7 +268,7 @@ final class FloatingPanel: NSPanel {
         }
         present(
             SpendingSheet(store: store) { [weak self] in self?.dialog?.close() },
-            size: NSSize(width: 390, height: 550))
+            size: NSSize(width: 390, height: 420))
     }
     func setup() {
         present(

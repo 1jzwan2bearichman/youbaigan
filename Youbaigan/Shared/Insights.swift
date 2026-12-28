@@ -1,29 +1,36 @@
 import SwiftUI
 
-struct WorkPanel: View {
+struct Breakdown: View {
     let e: BurnEngine
+    @LocalState private var costs = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label(e.workingDay ? "今天为谁打工" : "休息日", systemImage: e.workingDay ? "clock" : "moon.stars")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 12) {
             if e.workingDay {
+                Picker("明细", selection: $costs) {
+                    Text("为谁打工").tag(false)
+                    Text("支出明细").tag(true)
+                }.pickerStyle(.segmented).labelsHidden()
+            }
+            if costs || !e.workingDay {
+                LabeledContent("全天成本", value: money(e.daily, e.config.hidden)).bold()
+                if e.fixedDaily > 0 {
+                    LabeledContent("固定开支", value: speed(e.rate, e.config.hidden)).font(.caption).foregroundStyle(
+                        .secondary)
+                }
+                Costs(e: e)
+            } else {
                 ForEach(Array(e.segments.enumerated()), id: \.offset) { _, row in
-                    HStack {
-                        Text(row.start.map { hm($0) } ?? "超出").font(.caption.monospacedDigit()).frame(
-                            width: 48, alignment: .leading)
-                        Circle().fill(row.personal ? jade : gold).frame(width: 7, height: 7)
+                    HStack(spacing: 8) {
+                        Text(row.start.map { hm($0) } ?? "超出").font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary).frame(width: 42, alignment: .leading)
+                        Circle().fill(row.personal ? jade : gold).frame(width: 6, height: 6)
                         Text(row.name).lineLimit(1)
-                        Spacer()
-                        Text(labor(row.duration)).bold()
+                        Spacer(minLength: 3)
+                        Text(labor(row.duration)).bold().lineLimit(1).minimumScaleFactor(0.7)
                     }.foregroundStyle(row.personal ? jade : .white)
                 }
-                Text("按设置顺序模拟分摊，跳过午休。超出班次的部分按时薪折算。").font(.caption).foregroundStyle(.secondary)
-            } else {
-                Text("今天已消耗 " + money(e.burned, e.config.hidden))
-                Text("今天留给自己，工作日再算回本。").foregroundStyle(.secondary)
             }
-        }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(
-            .white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20))
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -57,13 +64,13 @@ struct Journal: View {
                 Toggle("保存每日汇总到本机", isOn: $store.archive)
                 if store.archive {
                     Toggle("同时保留消费明细", isOn: $store.keepDetails)
-                    Text("只记录使用过的日期。今天按下班时预计收入和目前已知成本计算。关闭后停止新增，旧记录可手动清除。").font(.caption).foregroundStyle(
+                    Text("仅统计有记录的日期，今天按下班估算。").font(.caption).foregroundStyle(
                         .secondary)
                 }
                 Picker("周期", selection: $weekly) {
                     Text("月报").tag(false)
                     Text("周报").tag(true)
-                }.pickerStyle(.segmented)
+                }.pickerStyle(.segmented).labelsHidden()
                 HStack {
                     Button {
                         date = cal.date(byAdding: unit, value: -1, to: date)!
@@ -103,7 +110,7 @@ struct Journal: View {
                         }.buttonStyle(.plain).accessibilityIdentifier("day-\(i+1)")
                     }
                 }
-                Text("绿 · 覆盖全天   橙 · 未覆盖   灰 · 休息   空白 · 无记录").font(.caption)
+                Text("绿 可回本　橙 未覆盖　灰 休息").font(.caption)
                 if rows.isEmpty {
                     Text("这段时间还没有记录").foregroundStyle(.secondary)
                 } else {
@@ -179,27 +186,26 @@ struct ShiftOptions: View {
         if let rest = c.restDay, Calendar.current.isDateInToday(rest) {
             Button("取消旧版的今日休息安排") { c.restDay = nil }
         }
-        DatePicker("临时调休", selection: $date, displayedComponents: .date)
-        let key = BudgetConfig.key(date)
-        Picker(
-            "当日安排",
-            selection: Binding(
-                get: { c.overrides?[key].map { $0 ? 1 : 2 } ?? 0 },
-                set: { value in
-                    var changes = c.overrides ?? [:]
-                    changes[key] = value == 0 ? nil : value == 1
-                    c.overrides = changes
-                    if let rest = c.restDay, Calendar.current.isDate(rest, inSameDayAs: date) {
-                        c.restDay = nil
-                    }
-                })
-        ) {
-            Text("按工作制").tag(0)
-            Text("上班").tag(1)
-            Text("休息").tag(2)
-        }.pickerStyle(.segmented)
-        Picker("文案", selection: Binding(get: { c.voice ?? "毒舌" }, set: { c.voice = $0 })) {
-            ForEach(["毒舌", "温柔", "极简"], id: \.self) { Text($0) }
+        DisclosureGroup("临时调休") {
+            DatePicker("日期", selection: $date, displayedComponents: .date)
+            let key = BudgetConfig.key(date)
+            Picker(
+                "当日安排",
+                selection: Binding(
+                    get: { c.overrides?[key].map { $0 ? 1 : 2 } ?? 0 },
+                    set: { value in
+                        var changes = c.overrides ?? [:]
+                        changes[key] = value == 0 ? nil : value == 1
+                        c.overrides = changes
+                        if let rest = c.restDay, Calendar.current.isDate(rest, inSameDayAs: date) {
+                            c.restDay = nil
+                        }
+                    })
+            ) {
+                Text("按工作制").tag(0)
+                Text("上班").tag(1)
+                Text("休息").tag(2)
+            }.pickerStyle(.segmented).labelsHidden()
         }
     }
 }

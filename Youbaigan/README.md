@@ -27,6 +27,6 @@ xcodebuild -project Youbaigan.xcodeproj -scheme Youbaigan -destination "platform
 
 ## 真机签名
 
-为各个 target 选择同一开发团队。手机与组件需启用 App Group `group.cn.hookedstudio.youbaigan`，Mac 与手机启用 iCloud Key-Value Storage，确保两端使用同一团队前缀和 `cn.hookedstudio.youbaigan`。检查配套 Watch 的 WKCompanionAppBundleIdentifier。更改应用标识时同步调整工程配置、App Group、共享存储和 UI 测试。构建检查不注册账号资源，不会上传商店。
+四个应用及扩展 target 已配置同一开发团队和自动签名。手机与组件通过 App Group `group.cn.hookedstudio.youbaigan` 共享本机数据。检查配套 Watch 的 WKCompanionAppBundleIdentifier。更改应用标识时同步调整工程配置、App Group、共享存储和 UI 测试。构建检查不注册账号资源，不会上传商店。
 
 详见[验收清单](../docs/V1.5.md)。

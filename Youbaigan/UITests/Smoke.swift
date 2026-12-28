@@ -9,6 +9,7 @@ final class Smoke: XCTestCase {
             throw XCTSkip(
                 "Run on a fresh simulator to exercise onboarding without modifying an existing budget.")
         }
+        capture("setup")
         salary.tap()
         salary.typeText("17400")
         app.buttons["下一步"].tap()
@@ -21,6 +22,8 @@ final class Smoke: XCTestCase {
         let add = app.buttons["记一笔"]
         XCTAssertTrue(add.waitForExistence(timeout: 4))
         capture("home")
+        if app.buttons["支出明细"].exists { app.buttons["支出明细"].tap() }
+        capture("costs")
         add.tap()
         let amount = app.textFields["金额（元）"]
         XCTAssertTrue(amount.waitForExistence(timeout: 4))

@@ -55,9 +55,15 @@ struct CapsuleView: View {
     @AppStorage("tuck") var tuck = false
     @LocalState var autoOpened = false
     @LocalState private var loss = false
+    private var displayEngine: BurnEngine {
+        guard mode == 4 else { return controller.engine }
+        var config = store.budget
+        config.hidden = true
+        return BurnEngine(config, at: controller.now, spending: store.spending)
+    }
     var body: some View {
-        let c = store.budget
-        let e = controller.engine
+        let e = displayEngine
+        let c = e.config
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 HStack(spacing: 7) {
@@ -78,7 +84,7 @@ struct CapsuleView: View {
                     } else if mode == 2 {
                         Text(e.allocation).bold()
                     } else {
-                        if mode == 0 { Text(speed(e.rate, c.hidden)).font(.system(size: 14, weight: .semibold)) }
+                        if mode == 0 && e.workingDay { Text("今日净额").font(.system(size: 14, weight: .semibold)) }
                         Spacer(minLength: 3)
                         Text(e.summary)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -87,16 +93,20 @@ struct CapsuleView: View {
                             .animation(reduce ? nil : .easeOut(duration: 0.22), value: e.net)
                     }
                 }.lineLimit(1).minimumScaleFactor(0.55)
-                Race(e: e, thickness: 2)
+                if e.workingDay { Bar(fraction: e.progress, green: true).frame(height: 3) }
             }.frame(height: 48).overlay(Handle(controller: controller).help("点击展开 · 拖动定位 · 右键遮蔽金额"))
             if controller.expanded {
                 VStack(alignment: .leading, spacing: 11) {
-                    HStack {
-                        Text(e.payoff).bold().foregroundStyle(gold)
-                        Spacer()
-                        Text(e.detail).foregroundStyle(.secondary)
-                    }.font(.caption).lineLimit(1).minimumScaleFactor(0.7)
-                    if e.workingDay { Score(e: e) }
+                    if mode != 1 && !c.hidden {
+                        HStack {
+                            Text(e.payoff).bold().foregroundStyle(gold)
+                            Spacer()
+                            if e.workingDay && !c.hidden && !e.covered && e.daily > 0 {
+                                Text("还差 " + money(e.remaining, false)).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }.font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    if e.workingDay && !c.hidden { Score(e: e) }
                     HStack(spacing: 12) {
                         Button(action: controller.record) {
                             Label("记一笔", systemImage: "plus")
@@ -106,22 +116,18 @@ struct CapsuleView: View {
                                 .background(ember, in: Capsule())
                                 .contentShape(Rectangle())
                         }
-                        Button("日历") { controller.journal() }
-                        Button(e.stage == .after ? "结算" : "分享") { controller.share(e) }
+                        Button(action: controller.journal) { Image(systemName: "calendar") }.help("打工日历")
+                        Button {
+                            controller.share(e)
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                        }.help("分享战报")
                             .font(.callout).foregroundStyle(.secondary).fixedSize()
                         Button(action: controller.privacy) { Image(systemName: c.hidden ? "eye.slash" : "eye") }
                             .help("隐私模式")
                         Button(action: controller.setup) { Image(systemName: "gearshape") }.help("设置")
                     }.buttonStyle(.plain)
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("全天成本 " + money(e.daily, c.hidden) + " · " + e.stage.rawValue)
-                                .font(.caption).foregroundStyle(.secondary)
-                            WorkPanel(e: e)
-                            Costs(e: e)
-                        }.padding(.vertical, 3)
-                    }
-                    if !e.line.isEmpty { Text(e.line).font(.callout.bold()).lineLimit(1).minimumScaleFactor(0.72) }
+                    ScrollView { Breakdown(e: e).padding(.vertical, 2) }
                 }.padding(.bottom, 16).frame(height: 256).transition(.opacity)
             }
         }.padding(.horizontal, 20).frame(width: 300)
