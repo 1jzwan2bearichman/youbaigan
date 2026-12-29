@@ -334,7 +334,18 @@ extension BurnEngine {
             used += seconds
         }
         for item in config.items { append(config.hidden ? "固定开支" : item.name,fixedDaily * share(item)) }
-        append("今日手记",recorded)
+        // Manual expenses share one segment per name, in first-appearance order. Income is not a segment.
+        var groups = [(name: String, amount: Double)]()
+        for item in entries where !item.isIncome {
+            let note = item.note.trimmingCharacters(in: .whitespacesAndNewlines)
+            let name = note.isEmpty ? "支出" : note
+            if let index = groups.firstIndex(where: { $0.name == name }) {
+                groups[index].amount += Double(item.cents) / 100
+            } else {
+                groups.append((name, Double(item.cents) / 100))
+            }
+        }
+        for group in groups { append(config.hidden ? "临时支出" : group.name, group.amount) }
         append("自己", max(0,workSeconds-used)*wage,personal:true)
         return rows
     }

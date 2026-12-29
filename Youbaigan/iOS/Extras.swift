@@ -65,7 +65,7 @@ struct AddPurchase: AppIntent {
             return .result(dialog: "请先设置预算，并输入有效金额。")
         }
         store.record(cents, note: note ?? "")
-        return .result(dialog: "已记入今日手记。")
+        return .result(dialog: "已记入。")
     }
 }
 struct QueryPayoff: AppIntent {
