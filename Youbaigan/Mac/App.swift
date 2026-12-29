@@ -10,7 +10,7 @@ import SwiftUI
             Button("切换隐私模式  ⌃⌥⌘P") { desktop.privacy() }
             if desktop.store.budget.ready {
                 Button("记一笔 · 试算") { desktop.record() }
-                Button("打工日历") { desktop.journal() }
+                Button("盈亏日历") { desktop.journal() }
             }
             Button("预算设置") { desktop.setup() }
             Divider()
@@ -261,7 +261,7 @@ final class FloatingPanel: NSPanel {
     func journal() {
         present(
             Journal(store: store, onClose: { [weak self] in self?.dialog?.close() }),
-            size: NSSize(width: 430, height: 600))
+            size: NSSize(width: 440, height: 640))
     }
     func record() {
         guard store.budget.ready else {

@@ -308,3 +308,45 @@ precondition(privateTimeline.segments.map(\.name) == ["固定开支","临时支�
 precondition(!privateTimeline.segments.contains { ["停车","咖啡","奖金","今日手记"].contains($0.name) })
 timelinePlan.hidden = false
 print("Timeline grouping tests passed")
+
+// Profit-loss calendar: DayReport net/covered/payoffText/timeline + legacy decode backward compatibility
+var calPlan = BudgetConfig()
+calPlan.salary = 17400
+calPlan.days = 21.75 // 800/day, 100/hr
+calPlan.items = [Expense(name:"房租", amount:9300)] // 300/day in March (31 days) -> 3hr
+calPlan.ready = true
+var profitBook = TodaySpending()
+profitBook.add(cents:2000, note:"停车", at:timelineTime, calendar:cal)
+profitBook.add(cents:3000, note:"停车", at:timelineTime, calendar:cal)
+profitBook.add(cents:2500, note:"咖啡", at:timelineTime, calendar:cal)
+profitBook.add(cents:5000, note:"奖金", income:true, at:timelineTime, calendar:cal)
+let profitDay = DayReport(calPlan, timelineTime, profitBook, keep:true, cal:cal)
+precondition(profitDay.covered)
+check(profitDay.net, 850 - 375) // 475
+precondition(profitDay.payoffText == "13:15 回本", profitDay.payoffText)
+precondition(profitDay.timeline?.map(\.name) == ["房租","停车","咖啡","自己"], "\(profitDay.timeline ?? [])")
+precondition(profitDay.details?.count == 4)
+
+let maskedDay = DayReport(calPlan, timelineTime, profitBook, keep:false, cal:cal)
+precondition(maskedDay.details == nil)
+precondition(maskedDay.timeline?.map(\.name) == ["房租","临时支出","自己"], "\(maskedDay.timeline ?? [])")
+
+var lossBook = TodaySpending()
+lossBook.add(cents:60000, note:"大餐", at:timelineTime, calendar:cal)
+let lossDay = DayReport(calPlan, timelineTime, lossBook, keep:true, cal:cal)
+precondition(!lossDay.covered)
+check(lossDay.net, 800 - 900) // -100
+precondition(lossDay.payoffText == "当日未回本", lossDay.payoffText)
+
+// Legacy DayReport JSON without "timeline" field must decode cleanly and reconstruct timeline
+let legacyJSON = #"""
+{"id":"2026-03-25","day":796089600,"pay":800,"fixed":300,"extra":75,"personal":15300,"work":true,"payoffMinute":825,"details":[{"id":"00000000-0000-0000-0000-000000000001","cents":5000,"note":"停车"},{"id":"00000000-0000-0000-0000-000000000002","cents":2500,"note":"咖啡"}]}
+"""#.data(using: .utf8)!
+let legacyDay = try JSONDecoder().decode(DayReport.self, from: legacyJSON)
+precondition(legacyDay.timeline == nil)
+precondition(legacyDay.covered)
+check(legacyDay.net, 425)
+precondition(legacyDay.payoffText == "13:45 回本", legacyDay.payoffText)
+let reconstructed = legacyDay.resolvedTimeline(using: calPlan, cal: cal)
+precondition(reconstructed.map(\.name) == ["房租","停车","咖啡","自己"], "\(reconstructed)")
+print("Profit-loss calendar & backward-compat tests passed")

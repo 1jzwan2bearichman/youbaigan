@@ -118,7 +118,7 @@ struct CapsuleView: View {
                                 .background(ember, in: Capsule())
                                 .contentShape(Rectangle())
                         }
-                        Button(action: controller.journal) { Image(systemName: "calendar") }.help("打工日历")
+                        Button(action: controller.journal) { Image(systemName: "calendar") }.help("盈亏日历")
                         Button {
                             controller.share(e)
                         } label: {

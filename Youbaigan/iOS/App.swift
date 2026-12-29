@@ -33,7 +33,7 @@ struct Today: View {
                             journal = true
                         } label: {
                             Image(systemName: "calendar")
-                        }.accessibilityLabel("打工日历")
+                        }.accessibilityLabel("盈亏日历")
                         Button {
                             store.toggle()
                         } label: {

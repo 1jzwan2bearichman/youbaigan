@@ -362,16 +362,39 @@ extension BurnEngine {
 }
 
 struct DayReport: Codable, Identifiable {
+    struct TimelineSegment: Codable, Hashable {
+        let name: String
+        let startMinute: Int?
+        let duration: Double
+        let personal: Bool
+    }
+
     let id: String
     let day: Date
     let pay, fixed, extra, personal: Double
     let work: Bool
     let payoffMinute: Int?
     let details: [TodaySpending.Purchase]?
+    let timeline: [TimelineSegment]?
+
+    var net: Double { pay - fixed - extra }
+    var covered: Bool { pay + 1e-6 >= fixed + extra }
+    var payoffText: String {
+        if fixed + extra <= 1e-6 { return "无须回本" }
+        if !covered { return "当日未回本" }
+        if let m = payoffMinute {
+            return String(format: "%02d:%02d 回本", m / 60, m % 60)
+        }
+        return "收入已覆盖"
+    }
+
     init(_ config:BudgetConfig, _ date:Date, _ spending:TodaySpending, keep:Bool, cal:Calendar = .current) {
         day = cal.startOfDay(for:date)
         id = BudgetConfig.key(day,cal)
-        let e = BurnEngine(config,at:cal.dateInterval(of:.day,for:date)!.end.addingTimeInterval(-0.001),calendar:cal,spending:spending)
+        var raw = config
+        raw.hidden = false
+        let endOfDay = cal.dateInterval(of:.day,for:date)!.end.addingTimeInterval(-0.001)
+        let e = BurnEngine(raw,at:endOfDay,calendar:cal,spending:spending)
         work = e.workingDay
         let salary = work ? config.salary/config.days : 0
         pay = salary + e.income
@@ -381,6 +404,53 @@ struct DayReport: Codable, Identifiable {
         if let target = e.target {
             payoffMinute = cal.isDate(target,inSameDayAs:day) ? cal.component(.hour,from:target)*60+cal.component(.minute,from:target) : 1440
         } else { payoffMinute = nil }
-        details = keep ? spending.entries(at:date,calendar:cal) : nil
+        let entries = spending.entries(at:date,calendar:cal)
+        details = keep ? entries : nil
+        let timelineSpending: TodaySpending
+        if keep {
+            timelineSpending = spending
+        } else {
+            var masked = TodaySpending()
+            for item in entries {
+                masked.add(cents:item.cents,note:item.isIncome ? "" : "临时支出",income:item.isIncome,at:date,calendar:cal)
+            }
+            timelineSpending = masked
+        }
+        let te = BurnEngine(raw,at:endOfDay,calendar:cal,spending:timelineSpending)
+        timeline = te.segments.map { seg in
+            let startMin = seg.start.map { cal.component(.hour,from:$0)*60 + cal.component(.minute,from:$0) }
+            return TimelineSegment(name:seg.name,startMinute:startMin,duration:seg.duration,personal:seg.personal)
+        }
+    }
+
+    func resolvedTimeline(using budget: BudgetConfig, cal: Calendar = .current) -> [TimelineSegment] {
+        if let timeline { return timeline }
+        guard work else { return [] }
+        var raw = budget
+        raw.hidden = false
+        var overrides = raw.overrides ?? [:]
+        overrides[id] = true
+        raw.overrides = overrides
+        var synthetic = TodaySpending()
+        if let details {
+            for item in details {
+                synthetic.add(cents:item.cents,note:item.note,income:item.isIncome,at:day,calendar:cal)
+            }
+        } else if extra > 0 {
+            synthetic.add(cents:Int((extra * 100).rounded()),note:"临时支出",income:false,at:day,calendar:cal)
+        }
+        let incomeSum = synthetic.entries(at:day,calendar:cal).filter(\.isIncome).reduce(0.0) { $0 + Double($1.cents) / 100 }
+        let salaryPerDay = max(0, pay - incomeSum)
+        if salaryPerDay > 0 {
+            raw.salary = salaryPerDay * raw.days
+        }
+        if raw.valid, let interval = cal.dateInterval(of:.day,for:day) {
+            let e = BurnEngine(raw,at:interval.end.addingTimeInterval(-0.001),calendar:cal,spending:synthetic)
+            return e.segments.map { seg in
+                let startMin = seg.start.map { cal.component(.hour,from:$0)*60 + cal.component(.minute,from:$0) }
+                return TimelineSegment(name:seg.name,startMinute:startMin,duration:seg.duration,personal:seg.personal)
+            }
+        }
+        return []
     }
 }
