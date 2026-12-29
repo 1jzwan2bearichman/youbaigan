@@ -57,6 +57,10 @@ struct CapsuleView: View {
     @AppStorage("tuck") var tuck = false
     @LocalState var autoOpened = false
     @LocalState private var loss = false
+    @LocalState private var banner: String?
+    @LocalState private var bannerSerial = 0
+    @LocalState private var pendingBanner: String?
+    @LocalState private var bannerGate = CapsuleBannerGate.load()
     private var displayEngine: BurnEngine {
         guard mode == 4 else { return controller.engine }
         var config = store.budget
@@ -68,6 +72,14 @@ struct CapsuleView: View {
         let c = e.config
         VStack(spacing: 0) {
             VStack(spacing: 4) {
+                if let banner, !store.victory {
+                    Text(banner)
+                        .font(.system(size: 14, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                        .transition(.opacity)
+                        .id(bannerSerial)
+                } else {
                 HStack(spacing: 7) {
                     if e.covered {
                         Image(systemName: "checkmark.seal.fill").foregroundStyle(jade)
@@ -95,6 +107,8 @@ struct CapsuleView: View {
                             .animation(reduce ? nil : .easeOut(duration: 0.22), value: e.net)
                     }
                 }.lineLimit(1).minimumScaleFactor(0.55)
+                    .transition(.opacity)
+                }
                 if e.workingDay { Bar(fraction: e.progress, green: true).frame(height: 3) }
             }.frame(height: 48).overlay(Handle(controller: controller).help("点击展开 · 拖动定位 · 右键遮蔽金额"))
             if controller.expanded {
@@ -157,5 +171,49 @@ struct CapsuleView: View {
                 }
             }
             .onChange(of: e.net, initial: true) { _, _ in loss = e.flameLoss(after: loss) }
+            .onChange(of: controller.now, initial: true) { _, _ in observeBannerNodes() }
+            .onChange(of: store.lastLocalRecord) { _, record in
+                guard let record else { return }
+                let privacy = store.budget.hidden || mode == 4
+                showBanner(CapsuleCopy.record(
+                    income: record.income, wastedSeconds: record.wastedSeconds,
+                    voice: store.budget.voice, privacy: privacy))
+            }
+            .onChange(of: store.victory) { _, value in
+                // 回本庆祝优先：庆祝期间到达的文案先存着，庆祝结束后再显示。
+                if !value, let pending = pendingBanner {
+                    pendingBanner = nil
+                    showBanner(pending)
+                }
+            }
+            .animation(reduce ? nil : .easeInOut(duration: 0.3), value: banner)
+            .animation(reduce ? nil : .easeInOut(duration: 0.3), value: bannerSerial)
+    }
+}
+
+extension CapsuleView {
+    private func observeBannerNodes() {
+        guard store.budget.ready else { return }
+        let e = store.engine(at: controller.now)
+        let moment = bannerGate.observe(
+            day: BudgetConfig.key(e.date), stage: e.stage, covered: e.covered, workingDay: e.workingDay)
+        bannerGate.save()
+        guard let moment else { return }
+        showBanner(CapsuleCopy.node(moment, voice: store.budget.voice, covered: e.covered))
+    }
+
+    private func showBanner(_ text: String?) {
+        guard let text, !text.isEmpty, !CapsuleCopy.isMinimal(store.budget.voice) else { return }
+        if store.victory {
+            pendingBanner = text
+            return
+        }
+        bannerSerial += 1
+        let serial = bannerSerial
+        banner = text
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(CapsuleCopy.displaySeconds))
+            if bannerSerial == serial { banner = nil }
+        }
     }
 }

@@ -91,12 +91,25 @@ import SwiftUI
         changed()
     }
 
+    /// 最近一次本机「记一笔」，供 Mac 胶囊弹出文案。远端同步写入不会更新它。
+    @Published var lastLocalRecord: LocalRecord?
+    struct LocalRecord: Equatable {
+        var id = UUID()
+        var cents: Int
+        var income: Bool
+        /// 支出折算的工时（秒）；收入或无法计算时为 nil。
+        var wastedSeconds: Double?
+    }
+
     func record(_ cents: Int, note: String, income: Bool = false) {
+        let wage = engine(at: Date()).wage
         var updated = spending
         updated.add(cents: cents, note: note, income: income, at: Date())
         markLedgerUpdated()
         save(updated)
         scheduleCloudPush()
+        let wasted = (!income && wage > 0) ? Double(cents) / 100 / wage : nil
+        lastLocalRecord = LocalRecord(cents: cents, income: income, wastedSeconds: wasted)
     }
 
     func delete(_ id: UUID) {

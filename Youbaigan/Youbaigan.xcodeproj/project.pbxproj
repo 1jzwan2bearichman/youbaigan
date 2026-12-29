@@ -17,6 +17,7 @@
 		228ACE85DE140ED4E04F7209 /* CloudKitTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3A4FE00EE1592B18E750D8 /* CloudKitTransport.swift */; };
 		37AECA097386CDD97030C1F0 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787B4B1AC5A6514381A048A3 /* App.swift */; };
 		39D73695EB372E66C81748AE /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E638C16671C84E3EB033EF0 /* Insights.swift */; };
+		3B32E97E9E49E7ED81043932 /* CapsuleBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126884A52DA47DA9E6BC9A6E /* CapsuleBanner.swift */; };
 		411922B517A8EAD506ED8585 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8B6B27C3092988F83A088C /* Activity.swift */; };
 		416AEF5F73F9B9F9A8F884C2 /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
 		48C4238EE4AA0E08CD137581 /* Capsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */; };
@@ -33,6 +34,7 @@
 		903EFF3D4D413BCAF59F8B5B /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920768D174355BAEA00B2C24 /* App.swift */; };
 		90608D967911F4C0DA668DBD /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BAE316A0DFB908C123FDA0 /* App.swift */; };
 		90D33E484B97910BE965DF03 /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0967CADDDF0DB6796F0BF0FA /* Services.swift */; };
+		91AB114BDCE5F8BD0C82D9A7 /* CapsuleBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126884A52DA47DA9E6BC9A6E /* CapsuleBanner.swift */; };
 		95B9365E23976423CC77EABC /* CloudSyncCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58ADE135401A24C9D3F93ABC /* CloudSyncCore.swift */; };
 		9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
 		AF6FD1B95DF4FDCFD478F931 /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
@@ -98,6 +100,7 @@
 
 /* Begin PBXFileReference section */
 		0967CADDDF0DB6796F0BF0FA /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
+		126884A52DA47DA9E6BC9A6E /* CapsuleBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapsuleBanner.swift; sourceTree = "<group>"; };
 		173861891467CFD403CAB61F /* Youbaigan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Youbaigan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		17544B8085EF5C0C71FA4948 /* Setup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setup.swift; sourceTree = "<group>"; };
 		1888CA709552E68F48A896CA /* BurnWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnWidget.swift; sourceTree = "<group>"; };
@@ -200,6 +203,7 @@
 			children = (
 				8C8B6B27C3092988F83A088C /* Activity.swift */,
 				AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */,
+				126884A52DA47DA9E6BC9A6E /* CapsuleBanner.swift */,
 				1C3A4FE00EE1592B18E750D8 /* CloudKitTransport.swift */,
 				58ADE135401A24C9D3F93ABC /* CloudSyncCore.swift */,
 				7E638C16671C84E3EB033EF0 /* Insights.swift */,
@@ -434,6 +438,7 @@
 				6FD448561C0DEF669E4871C1 /* Activity.swift in Sources */,
 				37AECA097386CDD97030C1F0 /* App.swift in Sources */,
 				9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */,
+				91AB114BDCE5F8BD0C82D9A7 /* CapsuleBanner.swift in Sources */,
 				D1D3166076383A3627101B32 /* CloudKitTransport.swift in Sources */,
 				B8BF63687E39788814B8CB16 /* CloudSyncCore.swift in Sources */,
 				54A2F20679F1212E5AF06E26 /* Extras.swift in Sources */,
@@ -453,6 +458,7 @@
 				90608D967911F4C0DA668DBD /* App.swift in Sources */,
 				416AEF5F73F9B9F9A8F884C2 /* BurnEngine.swift in Sources */,
 				48C4238EE4AA0E08CD137581 /* Capsule.swift in Sources */,
+				3B32E97E9E49E7ED81043932 /* CapsuleBanner.swift in Sources */,
 				228ACE85DE140ED4E04F7209 /* CloudKitTransport.swift in Sources */,
 				95B9365E23976423CC77EABC /* CloudSyncCore.swift in Sources */,
 				39D73695EB372E66C81748AE /* Insights.swift in Sources */,

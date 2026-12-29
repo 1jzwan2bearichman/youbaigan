@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test calculations and storage
         run: |
-          swiftc Shared/BurnEngine.swift Shared/CloudSyncCore.swift Tests/main.swift -o "$RUNNER_TEMP/engine"
+          swiftc Shared/BurnEngine.swift Shared/CloudSyncCore.swift Shared/CapsuleBanner.swift Tests/main.swift -o "$RUNNER_TEMP/engine"
           "$RUNNER_TEMP/engine"
       - name: Build macOS
         run: xcodebuild -quiet -project Youbaigan.xcodeproj -scheme YoubaiganMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build

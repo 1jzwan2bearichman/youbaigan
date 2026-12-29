@@ -571,3 +571,102 @@ Task {
 }
 syncDone.wait()
 print("CloudKit sync & silent failure tests passed")
+
+// MARK: - Capsule banner copy & node dedupe
+do {
+    let voices: [String?] = [nil, "毒舌", "温柔", "极简"]
+    for voice in voices {
+        for moment in CapsuleMoment.allCases {
+            for covered in [false, true] {
+                let text = CapsuleCopy.node(moment, voice: voice, covered: covered)
+                if voice == "极简" {
+                    precondition(text == nil, "极简节点应静默")
+                } else {
+                    precondition(text != nil && !text!.isEmpty, "节点文案不能为空")
+                    precondition(text!.count <= CapsuleCopy.maxLength, "节点文案过长: \(text!)")
+                    precondition(!text!.contains("¥"), "节点文案不应带金额")
+                }
+            }
+        }
+        for income in [false, true] {
+            for privacy in [false, true] {
+                for wasted: Double? in [nil, 20, 90, 12 * 60, 75 * 60, 130 * 60] {
+                    let text = CapsuleCopy.record(income: income, wastedSeconds: wasted, voice: voice, privacy: privacy)
+                    if voice == "极简" {
+                        precondition(text == nil, "极简记一笔应静默")
+                    } else {
+                        precondition(text != nil && !text!.isEmpty, "记一笔文案不能为空")
+                        precondition(text!.count <= CapsuleCopy.maxLength, "记一笔文案过长: \(text!)")
+                        precondition(!text!.contains("¥"), "记一笔文案不应带金额")
+                    }
+                }
+            }
+        }
+    }
+    let sharpExpense = CapsuleCopy.record(income: false, wastedSeconds: 12 * 60, voice: "毒舌", privacy: false)!
+    precondition(sharpExpense == "又白干了 12 分钟", sharpExpense)
+    let sharpPrivate = CapsuleCopy.record(income: false, wastedSeconds: 12 * 60, voice: nil, privacy: true)!
+    precondition(sharpPrivate == "又白干了 12 分钟", sharpPrivate)
+    precondition(!sharpPrivate.contains("¥"))
+    let gentleExpense = CapsuleCopy.record(income: false, wastedSeconds: 12 * 60, voice: "温柔", privacy: true)!
+    precondition(gentleExpense == "记下了，慢慢来就好", gentleExpense)
+    let sharpIncome = CapsuleCopy.record(income: true, wastedSeconds: nil, voice: "毒舌", privacy: false)!
+    precondition(sharpIncome == "意外之财，回本提前了", sharpIncome)
+    let gentleIncome = CapsuleCopy.record(income: true, wastedSeconds: nil, voice: "温柔", privacy: false)!
+    precondition(gentleIncome == "这笔收入，让今天轻松点", gentleIncome)
+    precondition(CapsuleCopy.node(.lunch, voice: "毒舌", covered: false) == "工资午休中，生活费没休息")
+    precondition(CapsuleCopy.node(.lunch, voice: "温柔", covered: false) == "慢慢吃，好好休息")
+    precondition(CapsuleCopy.displaySeconds >= 5 && CapsuleCopy.displaySeconds <= 6)
+
+    // 同一天按顺序经过各节点，每个只触发一次
+    var gate = CapsuleBannerGate()
+    let day = "2026-12-29"
+    precondition(gate.observe(day: day, stage: .before, covered: false, workingDay: true) == nil)
+    precondition(gate.observe(day: day, stage: .working, covered: false, workingDay: true) == .startWork)
+    precondition(gate.observe(day: day, stage: .working, covered: false, workingDay: true) == nil)
+    precondition(gate.observe(day: day, stage: .lunch, covered: false, workingDay: true) == .lunch)
+    precondition(gate.observe(day: day, stage: .lunch, covered: false, workingDay: true) == nil)
+    // 午休结束后回到工作中，不应再弹「开工」
+    precondition(gate.observe(day: day, stage: .working, covered: false, workingDay: true) == nil)
+    precondition(gate.observe(day: day, stage: .working, covered: true, workingDay: true) == .covered)
+    precondition(gate.observe(day: day, stage: .working, covered: true, workingDay: true) == nil)
+    // 回本后又跌回未回本，再回本也不重复
+    precondition(gate.observe(day: day, stage: .working, covered: false, workingDay: true) == nil)
+    precondition(gate.observe(day: day, stage: .working, covered: true, workingDay: true) == nil)
+    precondition(gate.observe(day: day, stage: .lastHour, covered: true, workingDay: true) == .lastHour)
+    precondition(gate.observe(day: day, stage: .lastHour, covered: true, workingDay: true) == nil)
+    precondition(gate.observe(day: day, stage: .after, covered: true, workingDay: true) == .offWork)
+    precondition(gate.observe(day: day, stage: .after, covered: true, workingDay: true) == nil)
+
+    // 跨天重置
+    let next = "2026-12-30"
+    precondition(gate.observe(day: next, stage: .working, covered: false, workingDay: true) == .startWork)
+    precondition(gate.observe(day: next, stage: .lunch, covered: false, workingDay: true) == .lunch)
+
+    // 上班后首次启动落在午休：只弹午休，之后回到工作中不补弹开工
+    var late = CapsuleBannerGate()
+    precondition(late.observe(day: day, stage: .lunch, covered: false, workingDay: true) == .lunch)
+    precondition(late.observe(day: day, stage: .working, covered: false, workingDay: true) == nil)
+
+    // 启动时已经回本：没有 false -> true，不补弹回本
+    var already = CapsuleBannerGate()
+    precondition(already.observe(day: day, stage: .working, covered: true, workingDay: true) == .startWork)
+    precondition(already.observe(day: day, stage: .working, covered: true, workingDay: true) == nil)
+
+    // 休息日不触发时间节点
+    var off = CapsuleBannerGate()
+    precondition(off.observe(day: day, stage: .weekend, covered: false, workingDay: false) == nil)
+    precondition(off.observe(day: day, stage: .rest, covered: true, workingDay: false) == nil)
+
+    // 持久化后同日不重复
+    let suite = "capsule.banner.tests"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
+    var persisted = CapsuleBannerGate()
+    precondition(persisted.observe(day: day, stage: .working, covered: false, workingDay: true) == .startWork)
+    persisted.save(defaults)
+    var reloaded = CapsuleBannerGate.load(defaults)
+    precondition(reloaded.observe(day: day, stage: .working, covered: false, workingDay: true) == nil)
+    defaults.removePersistentDomain(forName: suite)
+}
+print("Capsule banner tests passed")
