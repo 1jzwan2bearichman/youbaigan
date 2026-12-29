@@ -112,7 +112,7 @@ struct Today: View {
                 colors: [ember.opacity(0.19), .clear], center: .topLeading, startRadius: 0, endRadius: 450
             ).background(ink).ignoresSafeArea()
         )
-        .onChange(of: phase) { _, newPhase in if newPhase == .active { store.expire() } }
+        .onChange(of: phase) { _, newPhase in if newPhase == .active { store.expire(); store.syncWithCloud() } }
         .sheet(isPresented: $recording) { SpendingSheet(store: store) { recording = false } }
         .sheet(isPresented: $journal) { Journal(store: store) }
         .sheet(isPresented: $editing) { Setup(store: store) { editing = false } }

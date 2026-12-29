@@ -1,12 +1,12 @@
 import Foundation
 
-struct Expense: Codable, Identifiable {
+struct Expense: Codable, Identifiable, Equatable {
     var id = UUID()
     var name: String
     var amount = 0.0
 }
 
-struct BudgetConfig: Codable {
+struct BudgetConfig: Codable, Equatable {
     var salary = 0.0
     var days = 21.75
     var start = 540
@@ -86,7 +86,7 @@ extension BudgetConfig {
 
 // One local day only. Keep transactions separate from editable monthly settings.
 struct TodaySpending: Codable {
-    struct Purchase: Identifiable, Codable {
+    struct Purchase: Identifiable, Codable, Equatable {
         let id: UUID
         let cents: Int
         let note: String
@@ -127,6 +127,11 @@ struct TodaySpending: Codable {
 
     mutating func remove(_ id: UUID) {
         purchases.removeAll { $0.id == id }
+    }
+
+    mutating func replaceEntries(_ items: [Purchase], at now: Date) {
+        day = items.isEmpty ? nil : now
+        purchases = items
     }
 
     static func load(from storage: UserDefaults = BudgetConfig.storage) -> Self {
@@ -361,7 +366,7 @@ extension BurnEngine {
     }
 }
 
-struct DayReport: Codable, Identifiable {
+struct DayReport: Codable, Identifiable, Equatable {
     struct TimelineSegment: Codable, Hashable {
         let name: String
         let startMinute: Int?

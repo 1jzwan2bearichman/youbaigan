@@ -350,3 +350,224 @@ precondition(legacyDay.payoffText == "13:45 回本", legacyDay.payoffText)
 let reconstructed = legacyDay.resolvedTimeline(using: calPlan, cal: cal)
 precondition(reconstructed.map(\.name) == ["房租","停车","咖啡","自己"], "\(reconstructed)")
 print("Profit-loss calendar & backward-compat tests passed")
+
+// MARK: - CloudKit Sync & Silent Failure Tests
+
+// 1. Settings LWW merge (preserving local privacy hidden flag)
+do {
+    var localBudget = BudgetConfig()
+    localBudget.salary = 15000
+    localBudget.items = [Expense(name: "房租", amount: 5000)]
+    localBudget.ready = true
+    localBudget.hidden = true
+
+    var remoteBudget = BudgetConfig()
+    remoteBudget.salary = 20000
+    remoteBudget.items = [Expense(name: "房租", amount: 6000), Expense(name: "吃饭", amount: 2000)]
+    remoteBudget.ready = true
+    remoteBudget.hidden = false
+
+    let t1 = Date(timeIntervalSince1970: 1_700_000_000)
+    let t2 = Date(timeIntervalSince1970: 1_700_003_600)
+
+    let local = SyncedSettings(budget: localBudget, archive: true, keepDetails: false, updatedAt: t1)
+    let remoteNewer = SyncedSettings(budget: remoteBudget, archive: true, keepDetails: true, updatedAt: t2)
+    let res1 = CloudSyncMerger.mergeSettings(local: local, remote: remoteNewer)
+    precondition(res1.localChanged && !res1.shouldPush)
+    precondition(res1.merged.budget.salary == 20000)
+    precondition(res1.merged.budget.hidden == true, "Must preserve local hidden flag")
+    precondition(res1.merged.keepDetails == true)
+
+    let localNewer = SyncedSettings(budget: localBudget, archive: true, keepDetails: false, updatedAt: t2)
+    let remoteOlder = SyncedSettings(budget: remoteBudget, archive: false, keepDetails: true, updatedAt: t1)
+    let res2 = CloudSyncMerger.mergeSettings(local: localNewer, remote: remoteOlder)
+    precondition(!res2.localChanged && res2.shouldPush)
+    precondition(res2.merged.budget.salary == 15000)
+
+    var unreadyLocal = local
+    unreadyLocal.budget.ready = false
+    let res3 = CloudSyncMerger.mergeSettings(local: unreadyLocal, remote: remoteOlder)
+    precondition(res3.localChanged && !res3.shouldPush && res3.merged.budget.ready)
+}
+
+// 2. Today's ledger CRDT merge (union + tombstones + income flag + dayKey guard)
+do {
+    let idMac = UUID()
+    let idIOS = UUID()
+    let idDeleted = UUID()
+    let t1 = Date(timeIntervalSince1970: 1_700_000_100)
+    let t2 = Date(timeIntervalSince1970: 1_700_000_200)
+
+    let pMac = TodaySpending.Purchase(id: idMac, cents: 2500, note: "咖啡", income: nil)
+    let pIOS = TodaySpending.Purchase(id: idIOS, cents: 5000, note: "奖金", income: true)
+    let pDel = TodaySpending.Purchase(id: idDeleted, cents: 1800, note: "奶茶", income: nil)
+
+    let remote = SyncedLedger(
+        dayKey: "2026-12-29",
+        purchases: [pIOS, pDel],
+        deletedIDs: [],
+        updatedAt: t2
+    )
+    let merged = CloudSyncMerger.mergeLedger(
+        dayKey: "2026-12-29",
+        localEntries: [pMac],
+        localDeleted: [idDeleted],
+        localUpdatedAt: t1,
+        remote: remote
+    )
+    precondition(merged.localChanged && merged.shouldPush)
+    precondition(merged.entries.map { $0.id } == [idMac, idIOS], "Deleted item must not resurrect")
+    precondition(merged.entries[1].isIncome)
+    precondition(merged.deletedIDs.contains(idDeleted))
+
+    // Stale remote dayKey must be ignored
+    let staleRemote = SyncedLedger(dayKey: "2026-12-28", purchases: [pIOS], deletedIDs: [], updatedAt: t2)
+    let staleRes = CloudSyncMerger.mergeLedger(
+        dayKey: "2026-12-29",
+        localEntries: [pMac],
+        localDeleted: [],
+        localUpdatedAt: t1,
+        remote: staleRemote
+    )
+    precondition(!staleRes.localChanged && staleRes.shouldPush)
+    precondition(staleRes.entries.map { $0.id } == [idMac])
+}
+
+// 3. History merge (cross-device DayReport union, timestamps, timeline preserved)
+do {
+    let d1 = time(24, 18)
+    let d2 = time(25, 18)
+    var b1 = TodaySpending(); b1.add(cents: 3000, note: "午餐", at: d1, calendar: cal)
+    var b2 = TodaySpending(); b2.add(cents: 2000, note: "停车", at: d2, calendar: cal)
+    let r1 = DayReport(calPlan, d1, b1, keep: true, cal: cal)
+    let r2 = DayReport(calPlan, d2, b2, keep: true, cal: cal)
+
+    let t1 = Date(timeIntervalSince1970: 1_700_001_000)
+    let t2 = Date(timeIntervalSince1970: 1_700_002_000)
+
+    let res = CloudSyncMerger.mergeHistory(
+        local: [r1],
+        localTimestamps: [r1.id: t1],
+        remote: [r2.id: SyncedDayHistory(report: r2, updatedAt: t2)]
+    )
+    precondition(res.localChanged)
+    precondition(res.merged.map { $0.id } == [r1.id, r2.id])
+    precondition(res.merged[1].timeline == r2.timeline)
+    precondition(res.toPush.map { $0.report.id } == [r1.id])
+}
+
+// 4. CloudSyncCoordinator silent failure tests (quotaExceeded, unauthenticated, network)
+final class MockCloudTransport: CloudSyncTransport, @unchecked Sendable {
+    var available = true
+    var fetchResult: Result<CloudSyncSnapshot, Error> = .success(CloudSyncSnapshot())
+    var pushError: Error? = nil
+    var pushCount = 0
+    var lastPushedSettings: SyncedSettings?
+    var lastPushedLedger: SyncedLedger?
+    var lastPushedHistory: [SyncedDayHistory] = []
+
+    func isAccountAvailable() async -> Bool { available }
+    func fetchAll(todayKey: String) async throws -> CloudSyncSnapshot {
+        try fetchResult.get()
+    }
+    func push(settings: SyncedSettings?, ledger: SyncedLedger?, history: [SyncedDayHistory]) async throws {
+        pushCount += 1
+        lastPushedSettings = settings
+        lastPushedLedger = ledger
+        lastPushedHistory = history
+        if let pushError { throw pushError }
+    }
+}
+
+let syncDone = DispatchSemaphore(value: 0)
+Task {
+    let t0 = Date(timeIntervalSince1970: 1_700_010_000)
+    var b = calPlan
+    b.hidden = true
+    let localSettings = SyncedSettings(budget: b, archive: true, keepDetails: true, updatedAt: t0)
+    let p = TodaySpending.Purchase(id: UUID(), cents: 1500, note: "地铁", income: nil)
+
+    // 4a. Normal push sanitizes hidden=false
+    let okTransport = MockCloudTransport()
+    let okCoord = CloudSyncCoordinator(transport: okTransport, now: { t0 })
+    let okRes = await okCoord.reconcile(
+        localSettings: localSettings,
+        todayKey: "2026-12-29",
+        localEntries: [p],
+        localDeleted: [],
+        localLedgerUpdatedAt: t0,
+        localHistory: [profitDay],
+        localHistoryTimestamps: [profitDay.id: t0]
+    )
+    precondition(okRes != nil)
+    precondition(okTransport.pushCount == 1)
+    precondition(okTransport.lastPushedSettings?.budget.hidden == false, "hidden must not leak to cloud")
+    precondition(okTransport.lastPushedLedger?.purchases == [p])
+    precondition(okTransport.lastPushedHistory.count == 1)
+
+    // 4b. quotaExceeded on push -> silent failure + cooldown skips subsequent pushes, remote read still applied
+    let quotaTransport = MockCloudTransport()
+    var remoteB = calPlan
+    remoteB.salary = 22000
+    let remoteSnap = CloudSyncSnapshot(
+        settings: SyncedSettings(budget: remoteB, archive: true, keepDetails: true, updatedAt: t0.addingTimeInterval(60)),
+        ledger: nil,
+        history: [:]
+    )
+    quotaTransport.fetchResult = .success(remoteSnap)
+    quotaTransport.pushError = CloudSyncFailure(.quotaExceeded)
+
+    let quotaCoord = CloudSyncCoordinator(transport: quotaTransport, quotaCooldown: 1800, now: { t0 })
+    let qRes = await quotaCoord.reconcile(
+        localSettings: localSettings,
+        todayKey: "2026-12-29",
+        localEntries: [p],
+        localDeleted: [],
+        localLedgerUpdatedAt: t0,
+        localHistory: [profitDay],
+        localHistoryTimestamps: [profitDay.id: t0]
+    )
+    precondition(qRes != nil, "Should still return merged remote settings even if push hit quotaExceeded")
+    precondition(qRes!.settings.merged.budget.salary == 22000)
+    precondition(quotaTransport.pushCount == 1)
+    let inCooldown = await quotaCoord.isInQuotaCooldown
+    precondition(inCooldown == true)
+
+    // Subsequent push during cooldown must silently no-op
+    await quotaCoord.pushOnly(settings: localSettings, ledger: nil, history: [SyncedDayHistory(report: profitDay, updatedAt: t0)])
+    precondition(quotaTransport.pushCount == 1, "Cooldown must suppress further pushes silently")
+
+    // 4c. Unauthenticated -> silent nil, zero network calls
+    let unauthTransport = MockCloudTransport()
+    unauthTransport.available = false
+    let unauthCoord = CloudSyncCoordinator(transport: unauthTransport, now: { t0 })
+    let uRes = await unauthCoord.reconcile(
+        localSettings: localSettings,
+        todayKey: "2026-12-29",
+        localEntries: [p],
+        localDeleted: [],
+        localLedgerUpdatedAt: t0,
+        localHistory: [],
+        localHistoryTimestamps: [:]
+    )
+    precondition(uRes == nil && unauthTransport.pushCount == 0)
+
+    // 4d. Network failure on fetch -> silent nil, no crash
+    let netTransport = MockCloudTransport()
+    netTransport.fetchResult = .failure(CloudSyncFailure(.network))
+    let netCoord = CloudSyncCoordinator(transport: netTransport, now: { t0 })
+    let nRes = await netCoord.reconcile(
+        localSettings: localSettings,
+        todayKey: "2026-12-29",
+        localEntries: [p],
+        localDeleted: [],
+        localLedgerUpdatedAt: t0,
+        localHistory: [],
+        localHistoryTimestamps: [:]
+    )
+    precondition(nRes == nil && netTransport.pushCount == 0)
+
+    syncDone.signal()
+}
+syncDone.wait()
+print("CloudKit sync & silent failure tests passed")

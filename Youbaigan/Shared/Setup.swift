@@ -15,22 +15,47 @@ import SwiftUI
     @Published var archive = UserDefaults.standard.bool(forKey: "archive") {
         didSet {
             UserDefaults.standard.set(archive, forKey: "archive")
+            guard !applyingRemote else { return }
+            markSettingsUpdated()
             snapshotDay()
+            scheduleCloudPush()
         }
     }
     @Published var keepDetails = UserDefaults.standard.bool(forKey: "details") {
         didSet {
             UserDefaults.standard.set(keepDetails, forKey: "details")
+            guard !applyingRemote else { return }
+            markSettingsUpdated()
             snapshotDay()
+            scheduleCloudPush()
         }
     }
     @Published var alerts = UserDefaults.standard.bool(forKey: "alerts") {
         didSet { UserDefaults.standard.set(alerts, forKey: "alerts") }
     }
+    @Published var cloudSync =
+        (UserDefaults.standard.object(forKey: "cloudSync") as? Bool) ?? true
+    {
+        didSet {
+            UserDefaults.standard.set(cloudSync, forKey: "cloudSync")
+            if cloudSync {
+                syncWithCloud(force: true)
+            } else {
+                syncTask?.cancel()
+                pushTask?.cancel()
+            }
+        }
+    }
     @Published var status = ""
     @Published var victory = false
     var flash: Task<Void, Never>?
     var pending: Task<Void, Never>?
+    var syncTask: Task<Void, Never>?
+    var pushTask: Task<Void, Never>?
+    var lastCloudSync = Date.distantPast
+    var applyingRemote = false
+    lazy var cloudCoordinator = CloudSyncCoordinator(transport: CloudKitTransport())
+
     init() {
         #if os(iOS)
             WatchLink.shared.start(self)
@@ -40,12 +65,20 @@ import SwiftUI
             forName: .NSCalendarDayChanged,
             object: nil, queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.expire() }
+            Task { @MainActor in
+                self?.expire()
+                self?.syncWithCloud()
+            }
+        }
+        if cloudSync {
+            syncWithCloud(force: true)
         }
     }
 
     deinit {
         if let dayObserver { NotificationCenter.default.removeObserver(dayObserver) }
+        syncTask?.cancel()
+        pushTask?.cancel()
     }
 
     func expire() {
@@ -53,6 +86,7 @@ import SwiftUI
         if updated.expire(at: Date()) {
             spending = updated
             spending.save()
+            pruneOldDeletedIDs(keeping: BudgetConfig.key(Date()))
         }
         changed()
     }
@@ -60,13 +94,18 @@ import SwiftUI
     func record(_ cents: Int, note: String, income: Bool = false) {
         var updated = spending
         updated.add(cents: cents, note: note, income: income, at: Date())
+        markLedgerUpdated()
         save(updated)
+        scheduleCloudPush()
     }
 
     func delete(_ id: UUID) {
         var updated = spending
         updated.remove(id)
+        recordDeletedPurchaseID(id, dayKey: BudgetConfig.key(Date()))
+        markLedgerUpdated()
         save(updated)
+        scheduleCloudPush()
     }
 
     private func save(_ updated: TodaySpending) {
@@ -84,7 +123,9 @@ import SwiftUI
         budget = value
         budget.ready = true
         budget.save()
+        markSettingsUpdated()
         changed()
+        scheduleCloudPush()
     }
     func toggle() {
         var updated = budget

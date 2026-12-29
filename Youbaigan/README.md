@@ -13,7 +13,7 @@
 在本目录执行。模拟器构建需要 Xcode 安装 iOS 和 watchOS SDK。
 
 ```sh
-swiftc Shared/BurnEngine.swift Tests/main.swift -o /tmp/YoubaiganEngineTests
+swiftc Shared/BurnEngine.swift Shared/CloudSyncCore.swift Tests/main.swift -o /tmp/YoubaiganEngineTests
 /tmp/YoubaiganEngineTests
 xcodebuild -project Youbaigan.xcodeproj -scheme YoubaiganMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
 xcodebuild -project Youbaigan.xcodeproj -scheme Youbaigan -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

@@ -81,6 +81,7 @@ final class FloatingPanel: NSPanel {
     private var key: EventHotKeyRef?
     private var escape: EventHotKeyRef?
     private var outside: Any?
+    func applicationDidBecomeActive(_ notification: Notification) { store.syncWithCloud() }
     func applicationDidFinishLaunching(_ notification: Notification) {
         panel = FloatingPanel(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 48),

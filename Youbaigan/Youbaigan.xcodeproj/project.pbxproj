@@ -14,6 +14,7 @@
 		1BDABFF66E5CDDEFEBC2F44C /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0967CADDDF0DB6796F0BF0FA /* Services.swift */; };
 		1DB7C7A354606B77218819C6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3B05874C8F459608FC013CC9 /* Assets.xcassets */; };
 		1E12DC95122C3FE7821688DA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
+		228ACE85DE140ED4E04F7209 /* CloudKitTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3A4FE00EE1592B18E750D8 /* CloudKitTransport.swift */; };
 		37AECA097386CDD97030C1F0 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787B4B1AC5A6514381A048A3 /* App.swift */; };
 		39D73695EB372E66C81748AE /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E638C16671C84E3EB033EF0 /* Insights.swift */; };
 		411922B517A8EAD506ED8585 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8B6B27C3092988F83A088C /* Activity.swift */; };
@@ -32,12 +33,15 @@
 		903EFF3D4D413BCAF59F8B5B /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920768D174355BAEA00B2C24 /* App.swift */; };
 		90608D967911F4C0DA668DBD /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BAE316A0DFB908C123FDA0 /* App.swift */; };
 		90D33E484B97910BE965DF03 /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0967CADDDF0DB6796F0BF0FA /* Services.swift */; };
+		95B9365E23976423CC77EABC /* CloudSyncCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58ADE135401A24C9D3F93ABC /* CloudSyncCore.swift */; };
 		9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */; };
 		AF6FD1B95DF4FDCFD478F931 /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
 		B6A944DDE9CE26DAFCDD1C40 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A292DAE0024601476B183A80 /* Assets.xcassets */; };
+		B8BF63687E39788814B8CB16 /* CloudSyncCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58ADE135401A24C9D3F93ABC /* CloudSyncCore.swift */; };
 		BC6F1C7C30B964D292D3FC91 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
 		C43BE468368564677B3D6DD5 /* Visuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD77FCAEFB7BC61F505F20 /* Visuals.swift */; };
 		CD9A339B79E39F627DE76050 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8B6B27C3092988F83A088C /* Activity.swift */; };
+		D1D3166076383A3627101B32 /* CloudKitTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3A4FE00EE1592B18E750D8 /* CloudKitTransport.swift */; };
 		D906B35C343278E46C3C4C0F /* YoubaiganWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E419124CCC94EC70D6A83087 /* YoubaiganWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1566080A65A1F952916AC76 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */; };
 		E29A552265FE3F33A9041F0F /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17544B8085EF5C0C71FA4948 /* Setup.swift */; };
@@ -97,17 +101,20 @@
 		173861891467CFD403CAB61F /* Youbaigan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Youbaigan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		17544B8085EF5C0C71FA4948 /* Setup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setup.swift; sourceTree = "<group>"; };
 		1888CA709552E68F48A896CA /* BurnWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BurnWidget.swift; sourceTree = "<group>"; };
+		1C3A4FE00EE1592B18E750D8 /* CloudKitTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitTransport.swift; sourceTree = "<group>"; };
 		27DC27DD9641D103893929E4 /* Options.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Options.swift; sourceTree = "<group>"; };
 		3124E90863FDB960F7FD3752 /* YoubaiganMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YoubaiganMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capsule.swift; sourceTree = "<group>"; };
 		37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3B05874C8F459608FC013CC9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5216C891C014640C0EC0E6DB /* Share.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Share.swift; sourceTree = "<group>"; };
+		58ADE135401A24C9D3F93ABC /* CloudSyncCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncCore.swift; sourceTree = "<group>"; };
 		5F8239A42C9F6E828416CB5D /* Smoke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Smoke.swift; sourceTree = "<group>"; };
 		64BAE316A0DFB908C123FDA0 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		787B4B1AC5A6514381A048A3 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		7DBB5840F09F8D018F7314EF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7E638C16671C84E3EB033EF0 /* Insights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Insights.swift; sourceTree = "<group>"; };
+		85517083C7E53B494C4E6F7F /* Mac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mac.entitlements; sourceTree = "<group>"; };
 		8769E6F3C7B5B14E00089DD0 /* Extras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extras.swift; sourceTree = "<group>"; };
 		880E47B438204A2D22C8FB55 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		8C8B6B27C3092988F83A088C /* Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Activity.swift; sourceTree = "<group>"; };
@@ -138,6 +145,7 @@
 				64BAE316A0DFB908C123FDA0 /* App.swift */,
 				3B05874C8F459608FC013CC9 /* Assets.xcassets */,
 				31B011CFF5F4DCE5B5FB39F9 /* Capsule.swift */,
+				85517083C7E53B494C4E6F7F /* Mac.entitlements */,
 				27DC27DD9641D103893929E4 /* Options.swift */,
 			);
 			path = Mac;
@@ -192,6 +200,8 @@
 			children = (
 				8C8B6B27C3092988F83A088C /* Activity.swift */,
 				AB0B8E936CDCE0A3C6C660CB /* BurnEngine.swift */,
+				1C3A4FE00EE1592B18E750D8 /* CloudKitTransport.swift */,
+				58ADE135401A24C9D3F93ABC /* CloudSyncCore.swift */,
 				7E638C16671C84E3EB033EF0 /* Insights.swift */,
 				37B85B25DFB1ECC8BF9F698E /* PrivacyInfo.xcprivacy */,
 				0967CADDDF0DB6796F0BF0FA /* Services.swift */,
@@ -424,6 +434,8 @@
 				6FD448561C0DEF669E4871C1 /* Activity.swift in Sources */,
 				37AECA097386CDD97030C1F0 /* App.swift in Sources */,
 				9AB92FC4D52AD434CDAD17BA /* BurnEngine.swift in Sources */,
+				D1D3166076383A3627101B32 /* CloudKitTransport.swift in Sources */,
+				B8BF63687E39788814B8CB16 /* CloudSyncCore.swift in Sources */,
 				54A2F20679F1212E5AF06E26 /* Extras.swift in Sources */,
 				88554CD969F692080CEA82B5 /* Insights.swift in Sources */,
 				1BDABFF66E5CDDEFEBC2F44C /* Services.swift in Sources */,
@@ -441,6 +453,8 @@
 				90608D967911F4C0DA668DBD /* App.swift in Sources */,
 				416AEF5F73F9B9F9A8F884C2 /* BurnEngine.swift in Sources */,
 				48C4238EE4AA0E08CD137581 /* Capsule.swift in Sources */,
+				228ACE85DE140ED4E04F7209 /* CloudKitTransport.swift in Sources */,
+				95B9365E23976423CC77EABC /* CloudSyncCore.swift in Sources */,
 				39D73695EB372E66C81748AE /* Insights.swift in Sources */,
 				5CE0650F9641102174A4D22D /* Options.swift in Sources */,
 				90D33E484B97910BE965DF03 /* Services.swift in Sources */,
@@ -506,6 +520,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Mac/Mac.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -595,6 +610,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Mac/Mac.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
