@@ -231,7 +231,7 @@ struct Setup: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if step == 0 {
                         HStack {
-                            Text("税后月薪 ¥")
+                            Text("月薪 ¥")
                             AmountField(label: "月薪", value: $c.salary)
                         }
                         HStack {
@@ -334,7 +334,7 @@ private struct CalculationHelp: View {
     var body: some View {
         DisclosureGroup("怎么算的？") {
             VStack(alignment: .leading, spacing: 10) {
-                Text("日薪 = 税后月薪 ÷ 计薪天数，午休不计薪。")
+                Text("日薪 = 月薪 ÷ 计薪天数，午休不计薪。")
                 Text("净额 = 已赚 − 当前消耗。固定开支按时间平摊，手记即时计入。")
                 Text("工资和手记收入覆盖全天固定开支及手记支出就回本。")
             }.font(.callout).foregroundStyle(.secondary).padding(.top, 8)
