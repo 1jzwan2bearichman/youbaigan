@@ -16,7 +16,7 @@ extension BurnEngine {
         }
     }
     var netText: String { money(net, false, signed: balance != .zero) }
-    var summary: String { !workingDay ? "已用 " + money(burned,config.hidden) : config.hidden ? coverage : netText }
+    var summary: String { !workingDay && income == 0 ? "已用 " + money(burned,config.hidden) : config.hidden ? coverage : netText }
     var netLabel: String {
         switch balance {
         case .negative: return "当前净亏"
@@ -100,16 +100,32 @@ struct Race: View {
         }.animation(reduce ? nil : .linear(duration: 1), value: e.date)
     }
 }
+struct EntryRow: View {
+    let item: TodaySpending.Purchase
+    let hidden: Bool
+
+    var body: some View {
+        HStack {
+            Text(hidden ? "••••" : item.note.isEmpty ? (item.isIncome ? "收入" : "支出") : item.note)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Text(money(item.signedAmount, hidden, signed: true))
+                .monospacedDigit().foregroundStyle(item.isIncome ? jade : gold)
+                .lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
+        }
+    }
+}
+
 struct Costs: View {
     let e: BurnEngine
     var body: some View {
         VStack(spacing: 12) {
-            if e.recorded > 0 {
-                HStack {
-                    Text("今日手记")
-                    Spacer()
-                    Text(money(e.recorded, e.config.hidden))
-                }.font(.caption.bold()).foregroundStyle(gold)
+            ForEach(e.entries.reversed()) { item in
+                EntryRow(item: item, hidden: e.config.hidden)
+            }
+            if e.fixedDaily > 0 {
+                LabeledContent("固定开支", value: speed(e.rate, e.config.hidden))
+                    .font(.caption).foregroundStyle(.secondary)
             }
             ForEach(e.config.items.filter { $0.amount > 0 }) { item in
                 let ratio = e.share(item)

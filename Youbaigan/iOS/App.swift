@@ -49,11 +49,11 @@ struct Today: View {
                         HStack {
                             Image(systemName: e.workingDay ? "flame.fill" : "moon.stars.fill").foregroundStyle(
                                 gold)
-                            Text(e.workingDay ? (c.hidden ? "回本进度" : "今日净额") : "今日已用").bold()
+                            Text(e.workingDay || e.income > 0 ? (c.hidden ? "回本进度" : "今日净额") : "今日已用").bold()
                             Spacer()
                             Text(e.stage.rawValue).foregroundStyle(.secondary)
                         }.font(.subheadline)
-                        Text(e.workingDay ? (c.hidden ? e.percent : e.netText) : money(e.burned, c.hidden))
+                        Text(e.workingDay || e.income > 0 ? (c.hidden ? e.percent : e.netText) : money(e.burned, c.hidden))
                             .font(.system(size: 54, weight: .heavy, design: .rounded)).lineLimit(1)
                             .minimumScaleFactor(0.4).foregroundStyle(e.workingDay ? e.netColor : .white)
                         if e.workingDay {

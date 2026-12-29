@@ -90,6 +90,10 @@ struct TodaySpending: Codable {
         let id: UUID
         let cents: Int
         let note: String
+        // Before income was supported all entries were expenses.
+        let income: Bool?
+        var isIncome: Bool { income == true }
+        var signedAmount: Double { Double(cents) / 100 * (isIncome ? 1 : -1) }
     }
     private static let key = "today.spending.v1"
     private var day: Date?
@@ -110,15 +114,15 @@ struct TodaySpending: Codable {
     }
 
     func total(at now: Date, calendar: Calendar = .current) -> Double {
-        Double(entries(at: now, calendar: calendar).reduce(0) { $0 + $1.cents }) / 100
+        Double(entries(at: now, calendar: calendar).filter { !$0.isIncome }.reduce(0) { $0 + $1.cents }) / 100
     }
 
-    mutating func add(cents: Int, note: String, at now: Date, calendar: Calendar = .current, id:UUID = UUID()) {
+    mutating func add(cents: Int, note: String, income: Bool = false, at now: Date, calendar: Calendar = .current, id:UUID = UUID()) {
         guard (1...100_000_000_000).contains(cents) else { return }
         purchases = entries(at: now, calendar: calendar)
         day = now
         purchases.append(Purchase(id: id, cents: cents,
-            note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines), income: income ? true : nil))
     }
 
     mutating func remove(_ id: UUID) {
@@ -153,7 +157,8 @@ struct BurnEngine {
     let date: Date
     private let calendar: Calendar
     let rate, wage, earned, burned, daily, survivalDays: Double
-    let fixedDaily, fixedBurned, recorded: Double
+    let fixedDaily, fixedBurned, recorded, income: Double
+    let entries: [TodaySpending.Purchase]
     let workSeconds, workedSeconds, workProgress: Double
     let shiftStart, shiftEnd, pauseStart, pauseEnd: Date
     let stage: Stage
@@ -161,7 +166,7 @@ struct BurnEngine {
     var workingDay: Bool { stage != .weekend && stage != .rest }
     var net: Double { earned - burned }
     var balance: Balance { net < 0 ? .negative : net > 0 ? .positive : .zero }
-    var covered: Bool { target.map { date >= $0 } ?? false }
+    var covered: Bool { (daily > 0 && income >= daily) || (target.map { date >= $0 } ?? false) }
     var remaining: Double { covered ? 0 : max(0, daily - earned) }
     var progress: Double { daily > 0 ? (covered ? 1 : min(1.0.nextDown, earned / daily)) : 0 }
     var percent: String { daily > 0 ? "\(Int(floor(progress * 100)))%" : "—" }
@@ -174,6 +179,8 @@ struct BurnEngine {
         date = now
         calendar = cal
         let day = cal.dateInterval(of: .day, for: now)!
+        entries = spending.entries(at: now, calendar: cal)
+        income = Double(entries.reduce(0) { $0 + ($1.isIncome ? $1.cents : 0) }) / 100
         recorded = spending.total(at: now, calendar: cal)
         fixedDaily = c.cost / Double(cal.range(of: .day, in: .month, for: now)!.count)
         daily = fixedDaily + recorded
@@ -212,11 +219,12 @@ struct BurnEngine {
         workProgress = paid ? workedSeconds / workSeconds : 0
         let dayPay = c.validPay ? c.salary / c.days : 0
         wage = workSeconds > 0 ? dayPay / workSeconds : 0
-        earned = dayPay * workProgress
+        earned = dayPay * workProgress + income
 
         // Invert the same two paid intervals. Exact noon belongs to the first interval.
-        if paid && daily > 0 && daily <= dayPay {
-            let required = min(workSeconds, daily / dayPay * workSeconds)
+        let uncovered = daily - income
+        if paid && uncovered > 0 && uncovered <= dayPay {
+            let required = min(workSeconds, uncovered / dayPay * workSeconds)
             // Do not move an exact break-boundary payoff past lunch due to a rounding bit.
             let needed = abs(required - first) <= first.ulp * 4 ? first : required
             target = needed <= first ? start.addingTimeInterval(needed)
@@ -229,6 +237,7 @@ struct BurnEngine {
     }
     var payoff: String {
         if daily == 0 { return "今日零预算" }
+        if income >= daily { return "收入已覆盖全天成本" }
         guard let target else { return workingDay ? "今天工资不够回本" : stage.rawValue + " · 不计薪" }
         let clock = String(format: "%02d:%02d", calendar.component(.hour, from: target), calendar.component(.minute, from: target))
         return covered ? "已于 \(clock) 回本" : "预计 \(clock) 回本"
@@ -299,7 +308,7 @@ func hm(_ date: Date, _ cal: Calendar = .current) -> String {
 
 extension BurnEngine {
     var surplus: Double { earned - daily }
-    var ownSeconds: Double { workingDay && wage > 0 ? max(0,surplus / wage) : 0 }
+    var ownSeconds: Double { workingDay && wage > 0 ? min(workedSeconds, max(0,surplus / wage)) : 0 }
     struct Segment {
         let name: String
         let start: Date?
@@ -312,11 +321,15 @@ extension BurnEngine {
         guard workingDay, wage > 0 else { return [] }
         var rows = [Segment]()
         var used = 0.0
+        var credit = income
         let first = pauseStart.timeIntervalSince(shiftStart)
         func append(_ name:String, _ amount:Double, personal:Bool = false) {
             guard amount > 0 else { return }
+            let offset = personal ? 0 : min(credit, amount)
+            credit -= offset
+            guard amount > offset else { return }
             let clock = used < first - 0.000001 ? shiftStart.addingTimeInterval(used) : pauseEnd.addingTimeInterval(max(0,used-first))
-            let seconds = amount / wage
+            let seconds = (amount - offset) / wage
             rows.append(Segment(name:name,start:used < workSeconds ? clock : nil,duration:seconds,endSeconds:used+seconds,personal:personal))
             used += seconds
         }
@@ -349,10 +362,11 @@ struct DayReport: Codable, Identifiable {
         id = BudgetConfig.key(day,cal)
         let e = BurnEngine(config,at:cal.dateInterval(of:.day,for:date)!.end.addingTimeInterval(-0.001),calendar:cal,spending:spending)
         work = e.workingDay
-        pay = work ? config.salary/config.days : 0
+        let salary = work ? config.salary/config.days : 0
+        pay = salary + e.income
         fixed = e.fixedDaily
         extra = e.recorded
-        personal = work && e.wage > 0 ? max(0,(pay-e.daily)/e.wage) : 0
+        personal = work && e.wage > 0 ? min(e.workSeconds, max(0,(pay-e.daily)/e.wage)) : 0
         if let target = e.target {
             payoffMinute = cal.isDate(target,inSameDayAs:day) ? cal.component(.hour,from:target)*60+cal.component(.minute,from:target) : 1440
         } else { payoffMinute = nil }

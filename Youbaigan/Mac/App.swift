@@ -220,7 +220,7 @@ final class FloatingPanel: NSPanel {
         saveAnchor(base)
         var r = base
         if expanded {
-            r.size.height = 304
+            r.size.height = 386
             r.origin.y = base.maxY - r.height
         }
         panel.setFrame(tuckFrame(CapsulePlacement.fit(r, in: bounds), bounds), display: true)
@@ -270,7 +270,7 @@ final class FloatingPanel: NSPanel {
         }
         present(
             SpendingSheet(store: store) { [weak self] in self?.dialog?.close() },
-            size: NSSize(width: 390, height: 420))
+            size: NSSize(width: 390, height: 480))
     }
     func setup() {
         present(

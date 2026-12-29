@@ -80,7 +80,7 @@ struct Tile: View {
                         .font(.title2.bold()).foregroundStyle(e.netColor).privacySensitive()
                     Text(e.payoff).font(.caption)
                     Race(e: e, thickness: 2)
-                    Text(e.coverage + (e.recorded > 0 ? " · 含手记" : " · 估算")).font(.caption2).foregroundStyle(
+                    Text(e.coverage + (!e.entries.isEmpty ? " · 含手记" : " · 估算")).font(.caption2).foregroundStyle(
                         .secondary)
                 } else {
                     Text("又白干嘞").bold()

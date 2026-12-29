@@ -86,7 +86,7 @@ struct CapsuleView: View {
                     } else if mode == 2 {
                         Text(e.allocation).bold()
                     } else {
-                        if mode == 0 && e.workingDay { Text("今日净额").font(.system(size: 14, weight: .semibold)) }
+                        if mode == 0 && (e.workingDay || e.income > 0) { Text("今日净额").font(.system(size: 14, weight: .semibold)) }
                         Spacer(minLength: 3)
                         Text(e.summary)
                             .font(.system(size: 16, weight: .bold, design: .rounded))
@@ -130,7 +130,7 @@ struct CapsuleView: View {
                         Button(action: controller.setup) { Image(systemName: "gearshape") }.help("设置")
                     }.buttonStyle(.plain)
                     ScrollView { Breakdown(e: e).padding(.vertical, 2) }
-                }.padding(.bottom, 16).frame(height: 256).transition(.opacity)
+                }.padding(.bottom, 16).frame(height: 338).transition(.opacity)
             }
         }.padding(.horizontal, 20).frame(width: 300)
             .background(ink.opacity(0.82)).background(Glass())

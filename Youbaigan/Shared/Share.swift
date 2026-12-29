@@ -14,6 +14,7 @@ struct ShareCard: View {
             }
             if !e.workingDay {
                 Text("今天休息").font(.title.bold())
+                if show && e.income > 0 { Text("手记收入 " + money(e.income, false)) }
                 if show { Text("全天成本 " + money(e.daily, false)) }
             } else if e.stage == .after {
                 Text(show ? "预计结余 " + money(e.surplus, false) : e.surplus >= 0 ? "今天没白干" : "今天辛苦了").font(
@@ -39,7 +40,7 @@ struct ShareCard: View {
                 Text(show ? speed(e.rate, false) : (e.rate > 0.003 ? "烈火模式" : "文火模式")).foregroundStyle(gold).font(
                     .caption)
                 if e.recorded > 0 {
-                    Text(show ? "今日手记 " + money(e.recorded, false) : "今日已烧含手记消费")
+                    Text(show ? "手记支出 " + money(e.recorded, false) : "今日已烧含手记消费")
                         .font(.caption).foregroundStyle(gold)
                 }
             }

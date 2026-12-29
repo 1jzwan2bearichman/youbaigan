@@ -6,6 +6,9 @@ struct Breakdown: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if e.workingDay {
+                if !costs, let latest = e.entries.last {
+                    EntryRow(item: latest, hidden: e.config.hidden)
+                }
                 Picker("明细", selection: $costs) {
                     Text("为谁打工").tag(false)
                     Text("支出明细").tag(true)
@@ -13,10 +16,6 @@ struct Breakdown: View {
             }
             if costs || !e.workingDay {
                 LabeledContent("全天成本", value: money(e.daily, e.config.hidden)).bold()
-                if e.fixedDaily > 0 {
-                    LabeledContent("固定开支", value: speed(e.rate, e.config.hidden)).font(.caption).foregroundStyle(
-                        .secondary)
-                }
                 Costs(e: e)
             } else {
                 ForEach(Array(e.segments.enumerated()), id: \.offset) { _, row in
@@ -65,7 +64,7 @@ struct Journal: View {
                 if !store.status.isEmpty { Text(store.status).font(.caption).foregroundStyle(gold) }
                 Toggle("保存每日汇总到本机", isOn: $store.archive)
                 if store.archive {
-                    Toggle("同时保留消费明细", isOn: $store.keepDetails)
+                    Toggle("同时保留收支明细", isOn: $store.keepDetails)
                     Text("仅统计有记录的日期，今天按下班估算。").font(.caption).foregroundStyle(
                         .secondary)
                 }
@@ -129,7 +128,7 @@ struct Journal: View {
                         Text(row.id).bold()
                         LabeledContent("预计结余", value: money(row.pay - row.fixed - row.extra, hidden))
                         ForEach(row.details ?? []) { p in
-                            LabeledContent(hidden ? "••••" : p.note, value: money(Double(p.cents) / 100, hidden))
+                            EntryRow(item: p, hidden: hidden)
                         }
                     }
                 }

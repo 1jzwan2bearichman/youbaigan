@@ -57,9 +57,9 @@ import SwiftUI
         changed()
     }
 
-    func record(_ cents: Int, note: String) {
+    func record(_ cents: Int, note: String, income: Bool = false) {
         var updated = spending
-        updated.add(cents: cents, note: note, at: Date())
+        updated.add(cents: cents, note: note, income: income, at: Date())
         save(updated)
     }
 
@@ -282,7 +282,7 @@ private struct CalculationHelp: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("日薪 = 税后月薪 ÷ 计薪天数，午休不计薪。")
                 Text("净额 = 已赚 − 当前消耗。固定开支按时间平摊，手记即时计入。")
-                Text("赚够全天固定开支和手记就回本。工时按开支顺序分摊。")
+                Text("工资和手记收入覆盖全天固定开支及手记支出就回本。")
             }.font(.callout).foregroundStyle(.secondary).padding(.top, 8)
                 .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
         }.padding(12).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
@@ -295,14 +295,17 @@ struct SpendingSheet: View {
     @LocalState private var amount = ""
     @LocalState private var note = ""
     @LocalState private var undo: UUID?
+    @LocalState private var income = false
     @FocusState private var focused: Bool
+    @FocusState private var editingNote: Bool
     func submit() {
         let parts = amount.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
         guard let cents = TodaySpending.cents(parts.first.map(String.init) ?? "") else { return }
-        store.record(cents, note: parts.count > 1 ? String(parts[1]) : note)
+        store.record(cents, note: parts.count > 1 ? String(parts[1]) : note, income: income)
         undo = store.spending.entries(at: Date()).last?.id
         amount = ""
         note = ""
+        editingNote = false
         focused = false
     }
 
@@ -318,6 +321,10 @@ struct SpendingSheet: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    Picker("收支", selection: $income) {
+                        Text("支出").tag(false)
+                        Text("收入").tag(true)
+                    }.pickerStyle(.segmented).labelsHidden()
                     HStack(spacing: 10) {
                         Text("¥").foregroundStyle(.secondary)
                         Group {
@@ -337,8 +344,11 @@ struct SpendingSheet: View {
                     }.font(.system(size: 30, weight: .bold, design: .rounded))
                         .textFieldStyle(.plain).padding(14)
                         .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
-                    if hidden { SecureField("备注（选填）", text: $note) } else { TextField("备注（选填）", text: $note) }
-                    if !hidden {
+                    Group {
+                        if hidden { SecureField("备注（选填）", text: $note) }
+                        else { TextField("备注（选填）", text: $note) }
+                    }.focused($editingNote)
+                    if !hidden && !income {
                         HStack {
                             ForEach(["咖啡", "午饭", "打车"], id: \.self) { name in
                                 Button(name) {
@@ -358,49 +368,47 @@ struct SpendingSheet: View {
                         let old = store.engine(at: now)
                         let preview = previewEngine(cents, now)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("又白干了 " + labor(Double(cents) / 100 / old.wage)).font(.title3.bold())
+                            Text(income ? "净额增加 " + money(Double(cents) / 100, false)
+                                        : "又白干了 " + labor(Double(cents) / 100 / old.wage))
+                                .font(.title3.bold())
                             Text(
                                 preview.target.map { next in
                                     old.target.map { "回本时间  " + hm($0) + " → " + hm(next) } ?? preview.payoff
                                 } ?? preview.payoff
                             )
                             .font(.caption)
-                        }.foregroundStyle(gold)
+                        }.foregroundStyle(income ? jade : gold)
                     }
                     Button(action: submit) {
-                        Text("确认记入").font(.headline).foregroundStyle(ink).frame(maxWidth: .infinity, minHeight: 44)
-                            .background(ember, in: Capsule())
-                    }.buttonStyle(.plain).opacity(cents == nil ? 0.45 : 1).disabled(cents == nil)
-                    if let undo, store.spending.entries(at: Date()).contains(where: { $0.id == undo }) {
-                        Button("已记入 · 撤销") {
-                            store.delete(undo)
-                            self.undo = nil
-                        }
-                    }
+                        Text("确认记入").font(.headline).foregroundStyle(cents == nil ? Color.white : ink).frame(maxWidth: .infinity, minHeight: 44)
+                            .background(income ? jade : ember, in: Capsule())
+                    }.buttonStyle(.plain).opacity(cents == nil ? 0.65 : 1).disabled(cents == nil)
+                    let book = store.spending
                     TimelineView(.everyMinute) { tick in
-                        let entries = store.spending.entries(at: tick.date)
+                        let entries = book.entries(at: tick.date)
                         if !entries.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack {
-                                    Text("今天共 \(entries.count) 笔")
-                                    Spacer()
-                                    Text(money(store.spending.total(at: tick.date), hidden)).monospacedDigit()
-                                }.font(.headline)
-                                LazyVStack(spacing: 14) {
-                                    ForEach(entries.reversed()) { item in
-                                        HStack {
-                                            Text(hidden ? "••••" : (item.note.isEmpty ? "未备注" : item.note))
-                                                .lineLimit(1)
-                                            Spacer()
-                                            Text(money(Double(item.cents) / 100, hidden)).monospacedDigit()
+                            LazyVStack(spacing: 12) {
+                                ForEach(entries.reversed()) { item in
+                                    HStack {
+                                        EntryRow(item: item, hidden: hidden)
+                                        if undo == item.id {
+                                            Button("撤销") {
+                                                store.delete(item.id)
+                                                undo = nil
+                                            }.accessibilityLabel("已记入 · 撤销")
+                                        } else {
                                             Button(role: .destructive) {
                                                 store.delete(item.id)
                                             } label: {
                                                 Image(systemName: "trash").padding(5)
-                                            }.buttonStyle(.plain).accessibilityLabel("删除这笔消费")
+                                            }.buttonStyle(.plain).accessibilityLabel("删除这笔记录")
                                         }
                                     }
                                 }
+                                Divider()
+                                LabeledContent("今天共 \(entries.count) 笔", value: money(
+                                    entries.reduce(0) { $0 + $1.signedAmount }, hidden, signed: true))
+                                    .font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -411,7 +419,7 @@ struct SpendingSheet: View {
     }
     func previewEngine(_ cents: Int, _ now: Date) -> BurnEngine {
         var copy = store.spending
-        copy.add(cents: cents, note: "", at: now)
+        copy.add(cents: cents, note: "", income: income, at: now)
         return BurnEngine(store.budget, at: now, spending: copy)
     }
 }
