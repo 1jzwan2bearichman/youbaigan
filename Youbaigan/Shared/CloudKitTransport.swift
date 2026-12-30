@@ -14,6 +14,16 @@ final class CloudKitTransport: CloudSyncTransport, @unchecked Sendable {
         static let history = "DayHistory"
     }
 
+    static let settingsRecordName = "settings"
+
+    static func ledgerRecordName(dayKey: String) -> String {
+        "ledger.\(dayKey)"
+    }
+
+    static func historyRecordName(dayKey: String) -> String {
+        "day.\(dayKey)"
+    }
+
     private enum Field {
         static let payload = "payload"
         static let updatedAt = "updatedAt"
@@ -77,7 +87,7 @@ final class CloudKitTransport: CloudSyncTransport, @unchecked Sendable {
         var records: [CKRecord] = []
 
         if let settings, let data = try? encoder.encode(settings) {
-            let recordID = CKRecord.ID(recordName: "settings", zoneID: Self.zoneID)
+            let recordID = CKRecord.ID(recordName: Self.settingsRecordName, zoneID: Self.zoneID)
             let record = CKRecord(recordType: RecordType.settings, recordID: recordID)
             record[Field.payload] = data as CKRecordValue
             record[Field.updatedAt] = settings.updatedAt as CKRecordValue
@@ -85,7 +95,7 @@ final class CloudKitTransport: CloudSyncTransport, @unchecked Sendable {
         }
 
         if let ledger, let data = try? encoder.encode(ledger) {
-            let recordID = CKRecord.ID(recordName: "ledger.(ledger.dayKey)", zoneID: Self.zoneID)
+            let recordID = CKRecord.ID(recordName: Self.ledgerRecordName(dayKey: ledger.dayKey), zoneID: Self.zoneID)
             let record = CKRecord(recordType: RecordType.ledger, recordID: recordID)
             record[Field.dayKey] = ledger.dayKey as CKRecordValue
             record[Field.payload] = data as CKRecordValue
@@ -95,7 +105,7 @@ final class CloudKitTransport: CloudSyncTransport, @unchecked Sendable {
 
         for item in history {
             guard let data = try? encoder.encode(item.report) else { continue }
-            let recordID = CKRecord.ID(recordName: "day.(item.report.id)", zoneID: Self.zoneID)
+            let recordID = CKRecord.ID(recordName: Self.historyRecordName(dayKey: item.report.id), zoneID: Self.zoneID)
             let record = CKRecord(recordType: RecordType.history, recordID: recordID)
             record[Field.dayKey] = item.report.id as CKRecordValue
             record[Field.payload] = data as CKRecordValue

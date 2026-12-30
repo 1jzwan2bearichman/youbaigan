@@ -670,3 +670,20 @@ do {
     defaults.removePersistentDomain(forName: suite)
 }
 print("Capsule banner tests passed")
+
+// 9. CloudKit recordName interpolation regression tests
+do {
+    precondition(CloudKitTransport.settingsRecordName == "settings")
+    let l1 = CloudKitTransport.ledgerRecordName(dayKey: "2026-12-29")
+    let l2 = CloudKitTransport.ledgerRecordName(dayKey: "2026-12-30")
+    precondition(l1 == "ledger.2026-12-29", "ledger recordName mismatch: \(l1)")
+    precondition(l2 == "ledger.2026-12-30", "ledger recordName mismatch: \(l2)")
+    precondition(l1 != l2, "different days must not share ledger recordName")
+
+    let h1 = CloudKitTransport.historyRecordName(dayKey: "2026-12-29")
+    let h2 = CloudKitTransport.historyRecordName(dayKey: "2026-12-30")
+    precondition(h1 == "day.2026-12-29", "history recordName mismatch: \(h1)")
+    precondition(h2 == "day.2026-12-30", "history recordName mismatch: \(h2)")
+    precondition(h1 != h2, "different days must not share history recordName")
+}
+print("CloudKit recordName tests passed")
